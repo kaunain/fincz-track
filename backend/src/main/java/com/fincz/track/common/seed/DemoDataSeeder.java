@@ -97,6 +97,7 @@ public class DemoDataSeeder implements CommandLineRunner {
                 create(AuthService.DEMO_EMAIL, "STOCKS", "Reliance Industries", "RELIANCE.NS", "60", "1180.00", "1298.40", LocalDate.now().minusMonths(14)),
                 create(AuthService.DEMO_EMAIL, "STOCKS", "Tata Consultancy Services", "TCS.NS", "20", "3550.00", "4120.75", LocalDate.now().minusMonths(22)),
                 create(AuthService.DEMO_EMAIL, "MUTUAL_FUNDS", "Parag Parikh Flexi Cap", "PPFCF", "1250", "68.20", "86.45", LocalDate.now().minusMonths(20)),
+                create(AuthService.DEMO_EMAIL, "ETF", "Nippon India ETF Nifty 50 BeES", "NIFTYBEES.NS", "150", "232.00", "272.40", LocalDate.now().minusMonths(15)),
                 create(AuthService.DEMO_EMAIL, "ELSS", "Mirae Asset ELSS Tax Saver", "MIRAE_ELSS", "1800", "38.50", "48.90", LocalDate.now().minusMonths(11)),
                 create(AuthService.DEMO_EMAIL, "NPS", "NPS Tier-1 Equity + Corp", "NPS_TIER1", "950", "36.00", "42.15", LocalDate.now().minusMonths(16))
         );

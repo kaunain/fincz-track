@@ -22,7 +22,7 @@ export interface UserProfile {
   avatarUrl?: string;
 }
 
-export type InvestmentType = 'STOCKS' | 'MUTUAL_FUNDS' | 'ELSS' | 'NPS' | 'BONDS';
+export type InvestmentType = 'STOCKS' | 'MUTUAL_FUNDS' | 'ETF' | 'ELSS' | 'NPS' | 'BONDS';
 
 export interface Investment {
   id: number;

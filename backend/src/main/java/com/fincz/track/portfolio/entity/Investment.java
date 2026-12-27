@@ -17,7 +17,7 @@ public class Investment {
     private String userEmail;
 
     @Column(nullable = false)
-    private String type; // STOCKS, MUTUAL_FUNDS, ELSS, NPS, BONDS
+    private String type; // STOCKS, MUTUAL_FUNDS, ETF, ELSS, NPS, BONDS
 
     @Column(nullable = false)
     private String name;

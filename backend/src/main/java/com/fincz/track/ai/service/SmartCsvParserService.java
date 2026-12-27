@@ -78,6 +78,7 @@ public class SmartCsvParserService {
         String combined = ((rawType != null ? rawType : "") + " " + name + " " + symbol).toUpperCase(Locale.ROOT);
         if (combined.contains("ELSS") || combined.contains("TAX SAVER")) return "ELSS";
         if (combined.contains("NPS")) return "NPS";
+        if (combined.contains("ETF") || combined.contains("BEES")) return "ETF";
         if (combined.contains("BOND") || combined.contains("SGB") || combined.contains("GILT")) return "BONDS";
         if (combined.contains("MUTUAL") || combined.contains("FLEXI") || combined.contains("INDEX") || combined.contains("FUND")) return "MUTUAL_FUNDS";
         return "STOCKS";

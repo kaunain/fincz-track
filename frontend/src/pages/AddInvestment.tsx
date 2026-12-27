@@ -50,7 +50,7 @@ export default function AddInvestment() {
     <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <h1 className="text-xl font-bold text-slate-900 dark:text-white">Add New Investment</h1>
-        <p className="mt-1 text-sm text-slate-500">Track stocks, mutual funds, ELSS, NPS, or bonds.</p>
+        <p className="mt-1 text-sm text-slate-500">Track Indian stocks, mutual funds, ETFs, ELSS, NPS, or bonds.</p>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -61,11 +61,12 @@ export default function AddInvestment() {
                 onChange={(e) => setType(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"
               >
-                <option value="STOCKS">Stocks</option>
+                <option value="STOCKS">Indian Stocks (NSE/BSE)</option>
                 <option value="MUTUAL_FUNDS">Mutual Funds</option>
+                <option value="ETF">ETF (Nifty/Gold/Bank BeES)</option>
                 <option value="ELSS">ELSS (80C Tax Saver)</option>
                 <option value="NPS">NPS (80CCD)</option>
-                <option value="BONDS">Bonds</option>
+                <option value="BONDS">Bonds / SGB</option>
               </select>
             </div>
             <div>
