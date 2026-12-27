@@ -9,6 +9,7 @@ export interface AuthResponse {
 export interface UserProfile {
   id: number;
   email: string;
+  role?: 'ROLE_DEMO' | 'ROLE_USER' | 'ROLE_ADMIN' | string;
   firstName?: string;
   lastName?: string;
   phone?: string;
@@ -104,4 +105,20 @@ export interface StockPriceResponse {
   changePercent: number;
   source: string;
   updatedAt: string;
+}
+
+export interface SecurityAuditLogEntry {
+  id: number;
+  userEmail: string;
+  eventType: string;
+  details: string;
+  createdAt: string;
+}
+
+export interface AdminStatsResponse {
+  usersCount: number;
+  holdingsCount: number;
+  cachedSymbolsCount: number;
+  sandboxAutoResetEnabled: boolean;
+  timestamp: string;
 }

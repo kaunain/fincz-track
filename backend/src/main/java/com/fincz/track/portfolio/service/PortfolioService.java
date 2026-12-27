@@ -133,11 +133,19 @@ public class PortfolioService {
         return list.size();
     }
 
+    private static final long MAX_CSV_BYTES = 5 * 1024 * 1024;
+
     @Transactional
     @Caching(evict = {
         @CacheEvict(value = {"portfolioList", "portfolioByType", "netWorth", "analyticsSummary"}, allEntries = true)
     })
     public int importCsv(String userEmail, MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "CSV file is required");
+        }
+        if (file.getSize() > MAX_CSV_BYTES) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "CSV file exceeds 5 MB limit");
+        }
         int count = 0;
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8));
              CSVParser parser = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).setTrim(true).build().parse(reader)) {
@@ -198,12 +206,21 @@ public class PortfolioService {
     public String exportMarketRegistryCsv(String userEmail) {
         StringBuilder sb = new StringBuilder("symbol,name,type,current_price\n");
         for (Investment inv : repository.findByUserEmail(userEmail)) {
-            sb.append(inv.getSymbol()).append(',')
-              .append(inv.getName().replace(",", " ")).append(',')
-              .append(inv.getType()).append(',')
+            sb.append(sanitizeCsvCell(inv.getSymbol())).append(',')
+              .append(sanitizeCsvCell(inv.getName().replace(",", " "))).append(',')
+              .append(sanitizeCsvCell(inv.getType())).append(',')
               .append(inv.getCurrentPrice()).append('\n');
         }
         return sb.toString();
+    }
+
+    private String sanitizeCsvCell(String value) {
+        if (value == null) return "";
+        String cleaned = value.replace("\r", " ").replace("\n", " ").trim();
+        if (!cleaned.isEmpty() && "=+-@\t".indexOf(cleaned.charAt(0)) >= 0) {
+            return "'" + cleaned;
+        }
+        return cleaned;
     }
 
     private String getCol(CSVRecord rec, String... candidates) {

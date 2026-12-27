@@ -150,12 +150,17 @@ export default function AuthPage() {
                 <input
                   type="password"
                   required
-                  minLength={6}
+                  minLength={isSignup ? 8 : 1}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
+                {isSignup && (
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Min 8 chars with uppercase, lowercase, number, and special character.
+                  </p>
+                )}
               </div>
             </>
           )}

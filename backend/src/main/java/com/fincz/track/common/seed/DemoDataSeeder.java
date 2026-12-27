@@ -5,6 +5,7 @@ import com.fincz.track.notification.service.NotificationService;
 import com.fincz.track.portfolio.entity.Investment;
 import com.fincz.track.portfolio.repository.InvestmentRepository;
 import com.fincz.track.user.entity.User;
+import com.fincz.track.user.repository.SecurityAuditLogRepository;
 import com.fincz.track.user.repository.UserRepository;
 import com.fincz.track.user.service.AuthService;
 import org.slf4j.Logger;
@@ -28,32 +29,41 @@ public class DemoDataSeeder implements CommandLineRunner {
     private final UserRepository userRepository;
     private final InvestmentRepository investmentRepository;
     private final NotificationRepository notificationRepository;
+    private final SecurityAuditLogRepository auditLogRepository;
     private final NotificationService notificationService;
     private final PasswordEncoder passwordEncoder;
     private final boolean autoResetEnabled;
+    private final String adminEmail;
+    private final String adminPassword;
 
     public DemoDataSeeder(
             UserRepository userRepository,
             InvestmentRepository investmentRepository,
             NotificationRepository notificationRepository,
+            SecurityAuditLogRepository auditLogRepository,
             NotificationService notificationService,
             PasswordEncoder passwordEncoder,
-            @Value("${fincz.demo.auto-reset-enabled:true}") boolean autoResetEnabled) {
+            @Value("${fincz.demo.auto-reset-enabled:true}") boolean autoResetEnabled,
+            @Value("${fincz.admin.email:}") String adminEmail,
+            @Value("${fincz.admin.password:}") String adminPassword) {
         this.userRepository = userRepository;
         this.investmentRepository = investmentRepository;
         this.notificationRepository = notificationRepository;
+        this.auditLogRepository = auditLogRepository;
         this.notificationService = notificationService;
         this.passwordEncoder = passwordEncoder;
         this.autoResetEnabled = autoResetEnabled;
+        this.adminEmail = adminEmail;
+        this.adminPassword = adminPassword;
     }
 
     @Override
     @Transactional
     public void run(String... args) {
-        if (userRepository.existsByEmail(AuthService.DEMO_EMAIL)) {
-            return;
+        if (!userRepository.existsByEmail(AuthService.DEMO_EMAIL)) {
+            seedDemoAccount();
         }
-        seedDemoAccount();
+        seedConfiguredAdmin();
     }
 
     /**
@@ -74,9 +84,30 @@ public class DemoDataSeeder implements CommandLineRunner {
     public void resetAllDataAndReseed() {
         notificationRepository.deleteAllInBatch();
         investmentRepository.deleteAllInBatch();
+        auditLogRepository.deleteAllInBatch();
         userRepository.deleteAllInBatch();
         seedDemoAccount();
+        seedConfiguredAdmin();
         log.info("Public sandbox reset complete; restored clean demo account {}", AuthService.DEMO_EMAIL);
+    }
+
+    private void seedConfiguredAdmin() {
+        if (adminEmail == null || adminEmail.isBlank() || adminPassword == null || adminPassword.isBlank()) {
+            return;
+        }
+        String normalized = adminEmail.trim().toLowerCase();
+        if (userRepository.existsByEmail(normalized)) {
+            return;
+        }
+        User admin = new User();
+        admin.setEmail(normalized);
+        admin.setPassword(passwordEncoder.encode(adminPassword));
+        admin.setRole("ROLE_ADMIN");
+        admin.setFirstName("Platform");
+        admin.setLastName("Admin");
+        admin.setCurrency("INR");
+        userRepository.save(admin);
+        log.info("Seeded configured admin account {}", normalized);
     }
 
     private void seedDemoAccount() {
@@ -84,6 +115,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         User demo = new User();
         demo.setEmail(AuthService.DEMO_EMAIL);
         demo.setPassword(passwordEncoder.encode("Demo@1234"));
+        demo.setRole("ROLE_DEMO");
         demo.setFirstName("Admin");
         demo.setLastName("Demo");
         demo.setOccupation("Senior Software Engineer");

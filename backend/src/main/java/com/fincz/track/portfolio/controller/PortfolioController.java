@@ -19,11 +19,16 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/portfolio")
 @Tag(name = "Portfolio", description = "Holdings CRUD, Net Worth, Analytics, Projections, and CSV Import/Export")
 public class PortfolioController {
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "name", "symbol", "type", "units", "buyPrice", "currentPrice", "purchaseDate", "createdAt"
+    );
 
     private final PortfolioService portfolioService;
     private final FinancialAnalyticsService analyticsService;
@@ -46,9 +51,12 @@ public class PortfolioController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size,
             @RequestParam(defaultValue = "name,asc") String sort) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
         String[] parts = sort.split(",");
+        String sortField = ALLOWED_SORT_FIELDS.contains(parts[0]) ? parts[0] : "name";
         Sort.Direction dir = parts.length > 1 && "desc".equalsIgnoreCase(parts[1]) ? Sort.Direction.DESC : Sort.Direction.ASC;
-        return ResponseEntity.ok(portfolioService.getPortfolio(email, PageRequest.of(page, size, Sort.by(dir, parts[0]))));
+        return ResponseEntity.ok(portfolioService.getPortfolio(email, PageRequest.of(safePage, safeSize, Sort.by(dir, sortField))));
     }
 
     @GetMapping("/type/{type}")

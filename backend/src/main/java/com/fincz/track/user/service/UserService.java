@@ -13,9 +13,13 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Base64;
+import java.util.Set;
 
 @Service
 public class UserService {
+
+    private static final long MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+    private static final Set<String> ALLOWED_AVATAR_MIMES = Set.of("image/png", "image/jpeg", "image/webp");
 
     private final UserRepository userRepository;
 
@@ -48,10 +52,19 @@ public class UserService {
 
     @Transactional
     public UserResponse uploadAvatar(String email, MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Avatar file is required");
+        }
+        if (file.getSize() > MAX_AVATAR_BYTES) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Avatar file exceeds 2 MB limit");
+        }
+        String mime = file.getContentType();
+        if (mime == null || !ALLOWED_AVATAR_MIMES.contains(mime.toLowerCase())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Avatar must be PNG, JPEG, or WebP");
+        }
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
         try {
-            String mime = file.getContentType() != null ? file.getContentType() : "image/png";
             String base64 = Base64.getEncoder().encodeToString(file.getBytes());
             user.setAvatarUrl("data:" + mime + ";base64," + base64);
             user.setUpdatedAt(LocalDateTime.now());
@@ -63,7 +76,7 @@ public class UserService {
 
     private UserResponse toResponse(User u) {
         return new UserResponse(
-                u.getId(), u.getEmail(), u.getFirstName(), u.getLastName(),
+                u.getId(), u.getEmail(), u.getRole(), u.getFirstName(), u.getLastName(),
                 u.getPhone(), u.getAge(), u.getOccupation(), u.getFinancialGoals(),
                 u.getAddress(), u.getCity(), u.getCurrency(), u.isMfaEnabled(), u.getAvatarUrl()
         );

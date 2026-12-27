@@ -13,6 +13,7 @@ import AddInvestment from './pages/AddInvestment';
 import ImportDataPage from './pages/ImportDataPage';
 import ReportsPage from './pages/ReportsPage';
 import ProfileSettings from './pages/ProfileSettings';
+import AdminPage from './pages/AdminPage';
 
 function RootRedirect() {
   const { isAuthenticated, loading } = useAuth();
@@ -39,6 +40,7 @@ export default function App() {
                 <Route path="/import" element={<ProtectedRoute><ImportDataPage /></ProtectedRoute>} />
                 <Route path="/reports" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute><ProfileSettings /></ProtectedRoute>} />
+                <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
                 <Route path="/" element={<RootRedirect />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

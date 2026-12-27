@@ -1,19 +1,40 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { ShieldCheck } from 'lucide-react';
+import { History, KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { authAPI, userAPI } from '../utils/api';
 import { useAuth } from '../utils/auth';
+import type { SecurityAuditLogEntry } from '../types';
 
 export default function ProfileSettings() {
   const { user, refreshUser } = useAuth();
+  const isDemo = user?.role === 'ROLE_DEMO' || user?.email === 'demo@fincz.com';
+  const roleLabel =
+    user?.role === 'ROLE_ADMIN'
+      ? 'Platform Admin'
+      : isDemo
+        ? 'Demo Sandbox (Restricted)'
+        : 'Standard User';
+
   const [firstName, setFirstName] = useState(user?.firstName || '');
   const [lastName, setLastName] = useState(user?.lastName || '');
   const [occupation, setOccupation] = useState(user?.occupation || '');
   const [city, setCity] = useState(user?.city || '');
   const [financialGoals, setFinancialGoals] = useState(user?.financialGoals || '');
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+
   const [mfaSetup, setMfaSetup] = useState<{ secret: string; qrCodeUri: string } | null>(null);
   const [totpCode, setTotpCode] = useState('');
+  const [auditLogs, setAuditLogs] = useState<SecurityAuditLogEntry[]>([]);
+
+  useEffect(() => {
+    void userAPI
+      .getAuditLogs()
+      .then(({ data }) => setAuditLogs(data))
+      .catch(() => {});
+  }, []);
 
   const saveProfile = async (e: FormEvent) => {
     e.preventDefault();
@@ -26,12 +47,26 @@ export default function ProfileSettings() {
     }
   };
 
+  const handleChangePassword = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await authAPI.changePassword(currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+      toast.success('Password updated successfully');
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(msg || 'Failed to update password');
+    }
+  };
+
   const startMfa = async () => {
     try {
       const { data } = await authAPI.setupMfa();
       setMfaSetup({ secret: data.secret, qrCodeUri: data.qrCodeUri });
-    } catch {
-      toast.error('Could not initialize 2FA setup');
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(msg || 'Could not initialize 2FA setup');
     }
   };
 
@@ -52,15 +87,28 @@ export default function ProfileSettings() {
       await authAPI.disableMfa();
       await refreshUser();
       toast.success('2FA disabled');
-    } catch {
-      toast.error('Could not disable 2FA');
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(msg || 'Could not disable 2FA');
     }
   };
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
       <form onSubmit={(e) => void saveProfile(e)} className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="text-xl font-bold">Profile Settings</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-xl font-bold">Profile Settings</h1>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+              isDemo
+                ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300'
+            }`}
+          >
+            {roleLabel}
+          </span>
+        </div>
+
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium">First Name</label>
@@ -88,6 +136,55 @@ export default function ProfileSettings() {
         </button>
       </form>
 
+      {isDemo && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            Security credential &amp; 2FA changes are locked in <strong>Demo Sandbox</strong> mode so other visitors aren&apos;t locked out. Sign up for a personal account to manage passwords and TOTP 2FA.
+          </span>
+        </div>
+      )}
+
+      <form onSubmit={(e) => void handleChangePassword(e)} className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2">
+          <KeyRound className="h-5 w-5 text-indigo-600" />
+          <h2 className="text-base font-semibold">Change Password</h2>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-sm font-medium">Current Password</label>
+            <input
+              type="password"
+              required
+              disabled={isDemo}
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium">New Password</label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              disabled={isDemo}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800"
+            />
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-slate-500">Min 8 chars with uppercase, lowercase, number, and special character.</p>
+        <button
+          type="submit"
+          disabled={isDemo}
+          className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-700"
+        >
+          Update Password
+        </button>
+      </form>
+
       <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -95,11 +192,19 @@ export default function ProfileSettings() {
             <h2 className="text-base font-semibold">Two-Factor Authentication (TOTP)</h2>
           </div>
           {user?.mfaEnabled ? (
-            <button onClick={() => void disableMfa()} className="rounded-xl border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-600">
+            <button
+              onClick={() => void disableMfa()}
+              disabled={isDemo}
+              className="rounded-xl border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+            >
               Disable 2FA
             </button>
           ) : (
-            <button onClick={() => void startMfa()} className="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white dark:bg-slate-700">
+            <button
+              onClick={() => void startMfa()}
+              disabled={isDemo}
+              className="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-700"
+            >
               Enable 2FA
             </button>
           )}
@@ -125,6 +230,30 @@ export default function ProfileSettings() {
               </div>
             </div>
           </div>
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2">
+          <History className="h-5 w-5 text-indigo-600" />
+          <h2 className="text-base font-semibold">Recent Security Activity</h2>
+        </div>
+        {auditLogs.length === 0 ? (
+          <p className="mt-3 text-xs text-slate-500">No security events recorded yet.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
+            {auditLogs.map((entry) => (
+              <li key={entry.id} className="flex items-center justify-between gap-4 py-2.5 text-xs">
+                <div>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">{entry.eventType}</span>
+                  <span className="ml-2 text-slate-500 dark:text-slate-400">{entry.details}</span>
+                </div>
+                <span className="shrink-0 text-slate-400">
+                  {new Date(entry.createdAt).toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </main>

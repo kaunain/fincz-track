@@ -1,12 +1,14 @@
 import axios from 'axios';
 import type {
   AddInvestmentPayload,
+  AdminStatsResponse,
   AiCopilotResponse,
   AnalyticsResponse,
   AuthResponse,
   Investment,
   NetWorthResponse,
   ProjectionResponse,
+  SecurityAuditLogEntry,
   SmartCsvParseResponse,
   StockPriceResponse,
   UserProfile,
@@ -30,9 +32,18 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && !error.config?.url?.includes('/auth/')) {
+    const status = error.response?.status;
+    if (status === 401 && !error.config?.url?.includes('/auth/')) {
       localStorage.removeItem('auth_token');
       window.location.href = '/login';
+    }
+    if (status === 429 && !error.response?.data?.message) {
+      const retryAfter = error.response?.headers?.['retry-after'];
+      error.response.data = {
+        message: retryAfter
+          ? `Rate limit exceeded. Please wait ${retryAfter}s before retrying.`
+          : 'Too many requests. Please slow down and try again shortly.',
+      };
     }
     return Promise.reject(error);
   }
@@ -52,11 +63,18 @@ export const authAPI = {
     apiClient.post<{ token: string; email: string; deviceToken: string }>('/auth/mfa/verify', { tempToken, code }),
   changePassword: (currentPassword: string, newPassword: string) =>
     apiClient.put('/auth/change-password', { currentPassword, newPassword }),
+  logout: () => apiClient.post<{ message: string }>('/auth/logout'),
 };
 
 export const userAPI = {
   getCurrentUser: () => apiClient.get<UserProfile>('/users/me'),
   updateProfile: (data: Partial<UserProfile>) => apiClient.put<UserProfile>('/users/me', data),
+  getAuditLogs: () => apiClient.get<SecurityAuditLogEntry[]>('/users/me/audit-logs'),
+};
+
+export const adminAPI = {
+  getStats: () => apiClient.get<AdminStatsResponse>('/admin/stats'),
+  resetSandbox: () => apiClient.post<{ message: string }>('/admin/sandbox/reset'),
 };
 
 export const portfolioAPI = {

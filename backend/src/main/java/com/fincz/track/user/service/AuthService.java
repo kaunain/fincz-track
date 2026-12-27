@@ -5,6 +5,7 @@ import com.fincz.track.user.dto.UserDtos.*;
 import com.fincz.track.user.entity.User;
 import com.fincz.track.user.repository.UserRepository;
 import com.fincz.track.user.security.JwtService;
+import com.fincz.track.user.security.TokenRevocationService;
 import dev.samstevens.totp.code.CodeGenerator;
 import dev.samstevens.totp.code.CodeVerifier;
 import dev.samstevens.totp.code.DefaultCodeGenerator;
@@ -27,28 +28,41 @@ import java.util.UUID;
 public class AuthService {
 
     public static final String DEMO_EMAIL = "demo@fincz.com";
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final int LOCKOUT_MINUTES = 15;
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final TokenRevocationService tokenRevocationService;
+    private final SecurityAuditService auditService;
     private final SecretGenerator secretGenerator = new DefaultSecretGenerator();
     private final CodeVerifier codeVerifier;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            TokenRevocationService tokenRevocationService,
+            SecurityAuditService auditService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.tokenRevocationService = tokenRevocationService;
+        this.auditService = auditService;
         CodeGenerator generator = new DefaultCodeGenerator();
         this.codeVerifier = new DefaultCodeVerifier(generator, new SystemTimeProvider());
     }
 
     @Transactional
     public void signup(SignupRequest req) {
-        if (userRepository.existsByEmail(req.email().toLowerCase())) {
+        String normalizedEmail = req.email().trim().toLowerCase();
+        if (userRepository.existsByEmail(normalizedEmail)) {
             throw new ApiException(HttpStatus.CONFLICT, "Email already registered");
         }
         User user = new User();
-        user.setEmail(req.email().toLowerCase());
+        user.setEmail(normalizedEmail);
+        user.setRole("ROLE_USER");
         user.setPassword(passwordEncoder.encode(req.password()));
         if (req.name() != null && !req.name().isBlank()) {
             String[] parts = req.name().trim().split("\\s+", 2);
@@ -58,14 +72,37 @@ public class AuthService {
             }
         }
         userRepository.save(user);
+        auditService.record(normalizedEmail, "SIGNUP", "New user account registered");
     }
 
+    @Transactional
     public AuthResponse login(LoginRequest req) {
-        User user = userRepository.findByEmail(req.email().toLowerCase())
+        String normalizedEmail = req.email().trim().toLowerCase();
+        User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
 
+        if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(LocalDateTime.now())) {
+            auditService.record(normalizedEmail, "LOGIN_LOCKED", "Blocked login attempt on locked account");
+            throw new ApiException(HttpStatus.LOCKED, "Account temporarily locked due to failed attempts. Try again later.");
+        }
+
         if (!passwordEncoder.matches(req.password(), user.getPassword())) {
+            int attempts = user.getFailedLoginAttempts() + 1;
+            user.setFailedLoginAttempts(attempts);
+            if (attempts >= MAX_FAILED_ATTEMPTS) {
+                user.setLockedUntil(LocalDateTime.now().plusMinutes(LOCKOUT_MINUTES));
+                auditService.record(normalizedEmail, "ACCOUNT_LOCKED", "Account locked for 15 minutes after 5 failed attempts");
+            } else {
+                auditService.record(normalizedEmail, "LOGIN_FAILED", "Failed password attempt " + attempts + " of " + MAX_FAILED_ATTEMPTS);
+            }
+            userRepository.save(user);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
+
+        if (user.getFailedLoginAttempts() > 0 || user.getLockedUntil() != null) {
+            user.setFailedLoginAttempts(0);
+            user.setLockedUntil(null);
+            userRepository.save(user);
         }
 
         if (user.isMfaEnabled()) {
@@ -74,6 +111,7 @@ public class AuthService {
         }
 
         String token = jwtService.generateToken(user.getEmail(), user.getRole());
+        auditService.record(normalizedEmail, "LOGIN_SUCCESS", "Authenticated via password");
         return new AuthResponse(token, user.getEmail(), displayName(user), false, null);
     }
 
@@ -81,23 +119,37 @@ public class AuthService {
         User demo = userRepository.findByEmail(DEMO_EMAIL)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Demo account not initialized"));
         String token = jwtService.generateToken(demo.getEmail(), demo.getRole());
+        auditService.record(DEMO_EMAIL, "DEMO_LOGIN", "1-click sandbox session started");
         return new AuthResponse(token, demo.getEmail(), displayName(demo), false, null);
+    }
+
+    public void logout(String email, String authHeader) {
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            if (jwtService.isTokenValid(token)) {
+                tokenRevocationService.revoke(jwtService.extractJti(token));
+            }
+        }
+        auditService.record(email, "LOGOUT", "Session ended and JWT revoked");
     }
 
     @Transactional
     public void changePassword(String email, ChangePasswordRequest req) {
         User user = findUser(email);
+        assertNotDemoAccount(user);
         if (!passwordEncoder.matches(req.currentPassword(), user.getPassword())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
         }
         user.setPassword(passwordEncoder.encode(req.newPassword()));
         user.setUpdatedAt(LocalDateTime.now());
         userRepository.save(user);
+        auditService.record(email, "PASSWORD_CHANGED", "Account password updated");
     }
 
     @Transactional
     public MfaSetupResponse setupMfa(String email) {
         User user = findUser(email);
+        assertNotDemoAccount(user);
         String secret = secretGenerator.generate();
         List<String> codes = generateRecoveryCodes();
         user.setMfaSecret(secret);
@@ -110,20 +162,24 @@ public class AuthService {
     @Transactional
     public void enableMfa(String email, String code) {
         User user = findUser(email);
+        assertNotDemoAccount(user);
         if (user.getMfaSecret() == null || !codeVerifier.isValidCode(user.getMfaSecret(), code)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid verification code");
         }
         user.setMfaEnabled(true);
         userRepository.save(user);
+        auditService.record(email, "MFA_ENABLED", "TOTP 2FA enabled");
     }
 
     @Transactional
     public void disableMfa(String email) {
         User user = findUser(email);
+        assertNotDemoAccount(user);
         user.setMfaEnabled(false);
         user.setMfaSecret(null);
         user.getRecoveryCodes().clear();
         userRepository.save(user);
+        auditService.record(email, "MFA_DISABLED", "TOTP 2FA disabled");
     }
 
     @Transactional
@@ -153,10 +209,17 @@ public class AuthService {
     @Transactional
     public List<String> regenerateRecoveryCodes(String email) {
         User user = findUser(email);
+        assertNotDemoAccount(user);
         List<String> codes = generateRecoveryCodes();
         user.setRecoveryCodes(codes);
         userRepository.save(user);
         return codes;
+    }
+
+    private void assertNotDemoAccount(User user) {
+        if ("ROLE_DEMO".equalsIgnoreCase(user.getRole()) || DEMO_EMAIL.equalsIgnoreCase(user.getEmail())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Demo sandbox accounts cannot modify security credentials or 2FA");
+        }
     }
 
     private User findUser(String email) {

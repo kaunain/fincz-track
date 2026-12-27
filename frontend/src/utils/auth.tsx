@@ -54,6 +54,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    const token = localStorage.getItem('auth_token');
+    if (token) {
+      void authAPI.logout().catch(() => {});
+    }
     localStorage.removeItem('auth_token');
     setUser(null);
   };

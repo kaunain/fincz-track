@@ -55,3 +55,11 @@ fincz:
   demo:
     auto-reset-enabled: ${FINCZ_DEMO_AUTO_RESET:true}
     reset-cron: ${FINCZ_DEMO_RESET_CRON:0 0 0 * * *}
+  rate-limit:
+    enabled: ${FINCZ_RATE_LIMIT_ENABLED:true}
+    auth-rpm: ${FINCZ_RATE_LIMIT_AUTH_RPM:3}
+    ai-rpm: ${FINCZ_RATE_LIMIT_AI_RPM:3}
+    general-rpm: ${FINCZ_RATE_LIMIT_GENERAL_RPM:12}
+  admin:
+    email: ${FINCZ_ADMIN_EMAIL:}
+    password: ${FINCZ_ADMIN_PASSWORD:}

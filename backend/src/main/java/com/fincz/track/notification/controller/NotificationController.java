@@ -3,12 +3,14 @@ package com.fincz.track.notification.controller;
 import com.fincz.track.notification.entity.Notification;
 import com.fincz.track.notification.service.NotificationService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/notifications")
@@ -21,6 +23,12 @@ public class NotificationController {
         this.notificationService = notificationService;
     }
 
+    public record SendNotificationRequest(
+            @Size(max = 40) String type,
+            @NotBlank @Size(max = 120) String title,
+            @NotBlank @Size(max = 500) String message
+    ) {}
+
     @GetMapping
     public ResponseEntity<List<Notification>> getUserNotifications(@AuthenticationPrincipal String email) {
         return ResponseEntity.ok(notificationService.getForUser(email));
@@ -29,12 +37,13 @@ public class NotificationController {
     @PostMapping("/send")
     public ResponseEntity<Notification> send(
             @AuthenticationPrincipal String email,
-            @RequestBody Map<String, String> body) {
+            @Valid @RequestBody SendNotificationRequest body) {
+        String type = body.type() != null && !body.type().isBlank() ? body.type().trim() : "SYSTEM";
         return ResponseEntity.ok(notificationService.send(
                 email,
-                body.getOrDefault("type", "SYSTEM"),
-                body.getOrDefault("title", "Alert"),
-                body.getOrDefault("message", "")
+                type,
+                body.title().trim(),
+                body.message().trim()
         ));
     }
 

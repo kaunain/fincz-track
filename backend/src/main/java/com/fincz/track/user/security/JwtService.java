@@ -10,6 +10,7 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class JwtService {
@@ -32,6 +33,7 @@ public class JwtService {
 
     public String generateToken(String email, String role) {
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(email)
                 .claims(Map.of("role", role != null ? role : "ROLE_USER"))
                 .issuedAt(new Date())
@@ -60,6 +62,19 @@ public class JwtService {
 
     public String extractEmail(String token) {
         return parseClaims(token).getSubject();
+    }
+
+    public String extractJti(String token) {
+        return parseClaims(token).getId();
+    }
+
+    public String extractRole(String token) {
+        Object role = parseClaims(token).get("role");
+        String value = role != null ? role.toString().trim() : "ROLE_USER";
+        if (value.isEmpty()) {
+            return "ROLE_USER";
+        }
+        return value.startsWith("ROLE_") ? value : "ROLE_" + value;
     }
 
     public boolean isTokenValid(String token) {

@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,7 +43,17 @@ public class AuthController {
         return ResponseEntity.ok(authService.demoLogin());
     }
 
+    @PostMapping("/logout")
+    @Operation(summary = "Revoke the active JWT session token")
+    public ResponseEntity<Map<String, String>> logout(
+            @AuthenticationPrincipal String email,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        authService.logout(email, authHeader);
+        return ResponseEntity.ok(Map.of("message", "Logged out and token revoked"));
+    }
+
     @PutMapping("/change-password")
+    @PreAuthorize("!hasRole('DEMO')")
     public ResponseEntity<Map<String, String>> changePassword(
             @AuthenticationPrincipal String email,
             @Valid @RequestBody ChangePasswordRequest req) {
@@ -51,11 +62,13 @@ public class AuthController {
     }
 
     @GetMapping("/mfa/setup")
+    @PreAuthorize("!hasRole('DEMO')")
     public ResponseEntity<MfaSetupResponse> setupMfa(@AuthenticationPrincipal String email) {
         return ResponseEntity.ok(authService.setupMfa(email));
     }
 
     @PostMapping("/mfa/enable")
+    @PreAuthorize("!hasRole('DEMO')")
     public ResponseEntity<Map<String, String>> enableMfa(
             @AuthenticationPrincipal String email,
             @Valid @RequestBody MfaRequest req) {
@@ -64,6 +77,7 @@ public class AuthController {
     }
 
     @PostMapping("/mfa/disable")
+    @PreAuthorize("!hasRole('DEMO')")
     public ResponseEntity<Map<String, String>> disableMfa(@AuthenticationPrincipal String email) {
         authService.disableMfa(email);
         return ResponseEntity.ok(Map.of("message", "MFA disabled"));
@@ -80,6 +94,7 @@ public class AuthController {
     }
 
     @PostMapping("/mfa/recovery-codes/regenerate")
+    @PreAuthorize("!hasRole('DEMO')")
     public ResponseEntity<List<String>> regenerateRecoveryCodes(@AuthenticationPrincipal String email) {
         return ResponseEntity.ok(authService.regenerateRecoveryCodes(email));
     }

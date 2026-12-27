@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { BarChart3, FileSpreadsheet, LayoutDashboard, LogOut, Moon, PlusCircle, Sun, User } from 'lucide-react';
+import { BarChart3, FileSpreadsheet, LayoutDashboard, LogOut, Moon, PlusCircle, Shield, Sun, User } from 'lucide-react';
 import { useAuth } from '../utils/auth';
 import { useTheme } from '../context/ThemeContext';
 
@@ -17,6 +17,7 @@ export default function Navbar() {
     { to: '/import', label: 'Smart Import', icon: FileSpreadsheet },
     { to: '/reports', label: 'Analytics', icon: BarChart3 },
     { to: '/profile', label: 'Profile', icon: User },
+    ...(user?.role === 'ROLE_ADMIN' ? [{ to: '/admin', label: 'Admin', icon: Shield }] : []),
   ];
 
   return (
