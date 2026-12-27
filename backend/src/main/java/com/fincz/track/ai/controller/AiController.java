@@ -46,7 +46,7 @@ public class AiController {
             throw new ApiException(HttpStatus.BAD_REQUEST, "CSV file is required");
         }
         if (file.getSize() > MAX_CSV_BYTES) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "CSV file exceeds 5 MB limit");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "CSV file exceeds 1 MB limit");
         }
         return ResponseEntity.ok(csvParserService.parse(file));
     }

@@ -133,7 +133,7 @@ public class PortfolioService {
         return list.size();
     }
 
-    private static final long MAX_CSV_BYTES = 5 * 1024 * 1024;
+    private static final long MAX_CSV_BYTES = 1024 * 1024;
 
     @Transactional
     @Caching(evict = {
@@ -144,7 +144,7 @@ public class PortfolioService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "CSV file is required");
         }
         if (file.getSize() > MAX_CSV_BYTES) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "CSV file exceeds 5 MB limit");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "CSV file exceeds 1 MB limit");
         }
         int count = 0;
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8));

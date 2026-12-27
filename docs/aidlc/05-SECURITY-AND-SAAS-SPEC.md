@@ -35,6 +35,6 @@
 
 - `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
 - CORS exposes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Policy`, and `Retry-After`.
-- File uploads validated for size & type (Avatar <= 2 MB PNG/JPEG/WebP; CSV <= 5 MB).
+- File uploads validated for size & type (Avatar <= 100 KB PNG/JPEG/WebP; CSV <= 1 MB).
 - CSV exports neutralize spreadsheet formula prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`).
 - Global exception handler logs 500s server-side without leaking internal messages to API consumers.

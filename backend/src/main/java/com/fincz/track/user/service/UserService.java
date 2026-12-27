@@ -18,7 +18,7 @@ import java.util.Set;
 @Service
 public class UserService {
 
-    private static final long MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+    private static final long MAX_AVATAR_BYTES = 100 * 1024;
     private static final Set<String> ALLOWED_AVATAR_MIMES = Set.of("image/png", "image/jpeg", "image/webp");
 
     private final UserRepository userRepository;
@@ -56,7 +56,7 @@ public class UserService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Avatar file is required");
         }
         if (file.getSize() > MAX_AVATAR_BYTES) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Avatar file exceeds 2 MB limit");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Avatar file exceeds 100 KB limit");
         }
         String mime = file.getContentType();
         if (mime == null || !ALLOWED_AVATAR_MIMES.contains(mime.toLowerCase())) {
