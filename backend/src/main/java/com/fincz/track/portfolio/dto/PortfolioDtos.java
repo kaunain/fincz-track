@@ -1,0 +1,62 @@
+package com.fincz.track.portfolio.dto;
+
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Map;
+
+public final class PortfolioDtos {
+    private PortfolioDtos() {}
+
+    public record AddInvestmentRequest(
+            @NotBlank String type,
+            @NotBlank String name,
+            @NotBlank String symbol,
+            @NotNull @DecimalMin("0.0001") BigDecimal units,
+            @NotNull @DecimalMin("0.01") BigDecimal buyPrice,
+            BigDecimal currentPrice,
+            @NotNull LocalDate purchaseDate
+    ) {}
+
+    public record PortfolioResponse(
+            Long id,
+            String type,
+            String name,
+            String symbol,
+            BigDecimal units,
+            BigDecimal buyPrice,
+            BigDecimal currentPrice,
+            BigDecimal totalInvestment,
+            BigDecimal currentValue,
+            BigDecimal profitLoss,
+            BigDecimal returnPercent,
+            LocalDate purchaseDate
+    ) {}
+
+    public record NetWorthResponse(
+            BigDecimal totalInvestment,
+            BigDecimal currentValue,
+            BigDecimal totalProfitLoss,
+            BigDecimal returnPercent,
+            int holdingsCount,
+            Map<String, BigDecimal> allocationByType
+    ) {}
+
+    public record AnalyticsResponse(
+            Map<String, BigDecimal> cagrPerAsset,
+            Map<String, BigDecimal> concentrationRisk,
+            BigDecimal section80cInvested,
+            BigDecimal section80ccdInvested,
+            LocalDate lastCalculated
+    ) {}
+
+    public record ProjectionResponse(
+            BigDecimal currentValue,
+            BigDecimal projectedValue,
+            BigDecimal assumedCagrPercent,
+            int years
+    ) {}
+}

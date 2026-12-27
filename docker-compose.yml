@@ -1,7 +1,7 @@
 services:
   postgres:
-    image: postgres:15-alpine
-    container_name: fincz-track-postgres
+    image: postgres:19-alpine
+    container_name: fincz-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-fincz_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fincz_password}
@@ -9,32 +9,44 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
-    networks:
-      - fincz-network
+      - postgres_data_v19:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fincz_user}"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fincz_user} -d ${POSTGRES_DB:-fincz_db}"]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
-  adminer:
-    image: adminer:latest
-    container_name: fincz-track-adminer
-    profiles: ["dev"]
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8088:8080"
-    networks:
-      - fincz-network
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fincz-backend
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-fincz_db}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-fincz_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-fincz_password}
+      SPRING_DATASOURCE_DRIVER: org.postgresql.Driver
+      FINCZ_JWT_SECRET: ${FINCZ_JWT_SECRET:-fincz-track-dev-super-secret-jwt-key-change-in-production-2026!}
+      FINCZ_AI_API_KEY: ${FINCZ_AI_API_KEY:-}
+      FINCZ_AI_ENDPOINT: ${FINCZ_AI_ENDPOINT:-https://api.groq.com/openai/v1/chat/completions}
+      FINCZ_AI_MODEL: ${FINCZ_AI_MODEL:-llama-3.3-70b-versatile}
+      FINCZ_FINNHUB_API_KEY: ${FINCZ_FINNHUB_API_KEY:-}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: fincz-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
 
 volumes:
-  postgres_data:
-    driver: local
-
-networks:
-  fincz-network:
-    driver: bridge
+  postgres_data_v19:

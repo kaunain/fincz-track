@@ -121,3 +121,6 @@ pids
 
 # DynamoDB Local files
 .dynamodb/
+
+#Local Files
+out/

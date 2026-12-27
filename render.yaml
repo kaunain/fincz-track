@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: fincz-track-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/actuator/health
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SPRING_DATASOURCE_DRIVER
+        value: org.postgresql.Driver
+      - key: FINCZ_JWT_SECRET
+        generateValue: true
+      - key: FINCZ_AI_API_KEY
+        sync: false
+      - key: FINCZ_DEMO_AUTO_RESET
+        value: true
+      - key: FINCZ_CORS_ORIGINS
+        value: https://*.pages.dev,https://*.github.io,https://*.vercel.app,http://localhost:5173
