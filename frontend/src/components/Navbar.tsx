@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { BarChart3, FileSpreadsheet, LayoutDashboard, LogOut, Moon, PlusCircle, Sparkles, Sun, User } from 'lucide-react';
+import { BarChart3, FileSpreadsheet, LayoutDashboard, LogOut, Moon, PlusCircle, Sun, User } from 'lucide-react';
 import { useAuth } from '../utils/auth';
 import { useTheme } from '../context/ThemeContext';
 
@@ -22,11 +22,18 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link to="/dashboard" className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <Sparkles className="h-4 w-4" />
-          </span>
-          <span className="text-lg tracking-tight">Fincz-Track</span>
+        <Link to="/dashboard" className="flex items-center gap-2.5 font-bold text-slate-900 dark:text-white">
+          <img
+            src="/images/fincz-logo-black.png"
+            alt="Fincz-Track"
+            className="h-8 w-auto dark:hidden"
+          />
+          <img
+            src="/images/fincz-logo-white.png"
+            alt="Fincz-Track"
+            className="hidden h-8 w-auto dark:block"
+          />
+          <span className="text-lg tracking-tight">Track</span>
           <span className="hidden rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 sm:inline-block">
             AI-Native
           </span>
