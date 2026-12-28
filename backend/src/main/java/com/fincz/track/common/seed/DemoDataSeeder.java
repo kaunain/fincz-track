@@ -8,6 +8,9 @@ import com.fincz.track.user.entity.User;
 import com.fincz.track.user.repository.SecurityAuditLogRepository;
 import com.fincz.track.user.repository.UserRepository;
 import com.fincz.track.user.service.AuthService;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,10 +19,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
 
 @Component
 public class DemoDataSeeder implements CommandLineRunner {

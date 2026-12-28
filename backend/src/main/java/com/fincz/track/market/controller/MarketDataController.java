@@ -5,11 +5,10 @@ import com.fincz.track.market.dto.MarketDtos.StockPriceResponse;
 import com.fincz.track.market.dto.MarketDtos.SyncStatusResponse;
 import com.fincz.track.market.service.MarketDataService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.regex.Pattern;
 
 @RestController
 @RequestMapping("/market")

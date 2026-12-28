@@ -1,5 +1,11 @@
 package com.fincz.track.common.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.fincz.track.common.exception.ApiException;
 import com.fincz.track.user.dto.UserDtos.ChangePasswordRequest;
 import com.fincz.track.user.dto.UserDtos.LoginRequest;
@@ -10,20 +16,13 @@ import com.fincz.track.user.security.TokenRevocationService;
 import com.fincz.track.user.service.AuthService;
 import com.fincz.track.user.service.SecurityAuditService;
 import jakarta.servlet.FilterChain;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class SecurityAndRateLimitTest {
 

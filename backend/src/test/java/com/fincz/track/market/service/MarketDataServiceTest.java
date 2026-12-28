@@ -1,19 +1,18 @@
 package com.fincz.track.market.service;
 
-import com.fincz.track.market.dto.MarketDtos.StockPriceResponse;
-import com.fincz.track.market.entity.StockPrice;
-import com.fincz.track.market.repository.StockPriceRepository;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import com.fincz.track.market.dto.MarketDtos.StockPriceResponse;
+import com.fincz.track.market.entity.StockPrice;
+import com.fincz.track.market.repository.StockPriceRepository;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
 
 class MarketDataServiceTest {
 

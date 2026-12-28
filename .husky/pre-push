@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+set -e
+
+echo "[pre-push] Running frontend lint, typecheck, coverage, and build..."
+npm --prefix frontend run lint
+npm --prefix frontend run typecheck
+npm --prefix frontend run test:coverage
+npm --prefix frontend run build
+
+echo "[pre-push] Running backend Spotless, Checkstyle, SpotBugs, tests, and JaCoCo gate..."
+(
+  cd backend
+  if [ -z "$JAVA_HOME" ] && [ -d "$HOME/pack/jdk-26" ]; then
+    export JAVA_HOME="$HOME/pack/jdk-26"
+  fi
+  ./mvnw spotless:check verify
+)

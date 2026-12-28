@@ -1,21 +1,20 @@
 package com.fincz.track.ai.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
+
 import com.fincz.track.ai.dto.AiDtos.AiCopilotResponse;
 import com.fincz.track.portfolio.dto.PortfolioDtos.AnalyticsResponse;
 import com.fincz.track.portfolio.dto.PortfolioDtos.NetWorthResponse;
 import com.fincz.track.portfolio.service.FinancialAnalyticsService;
 import com.fincz.track.portfolio.service.PortfolioService;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class AiCopilotServiceTest {

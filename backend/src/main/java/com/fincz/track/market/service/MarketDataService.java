@@ -4,19 +4,18 @@ import com.fincz.track.market.dto.MarketDtos.StockPriceResponse;
 import com.fincz.track.market.dto.MarketDtos.SyncStatusResponse;
 import com.fincz.track.market.entity.StockPrice;
 import com.fincz.track.market.repository.StockPriceRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 /**
  * Indian market data service supporting NSE/BSE Stocks, Indian Mutual Funds (AMFI/MFAPI),

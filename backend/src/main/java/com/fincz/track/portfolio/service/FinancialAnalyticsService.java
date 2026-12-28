@@ -4,9 +4,6 @@ import com.fincz.track.portfolio.dto.PortfolioDtos.AnalyticsResponse;
 import com.fincz.track.portfolio.dto.PortfolioDtos.ProjectionResponse;
 import com.fincz.track.portfolio.entity.Investment;
 import com.fincz.track.portfolio.repository.InvestmentRepository;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -15,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
 
 @Service
 public class FinancialAnalyticsService {

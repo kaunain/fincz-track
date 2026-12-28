@@ -1,5 +1,13 @@
 package com.fincz.track.common.seed;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.fincz.track.notification.repository.NotificationRepository;
 import com.fincz.track.notification.service.NotificationService;
 import com.fincz.track.portfolio.repository.InvestmentRepository;
@@ -8,14 +16,6 @@ import com.fincz.track.user.repository.UserRepository;
 import com.fincz.track.user.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class DemoDataSeederTest {
 

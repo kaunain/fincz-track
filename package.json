@@ -1,0 +1,25 @@
+{
+  "name": "fincz-track-workspace",
+  "private": true,
+  "description": "Root workspace tooling for Husky git hooks and lint-staged",
+  "scripts": {
+    "prepare": "husky",
+    "lint:secrets": "node scripts/check-secrets.mjs --all"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.1"
+  },
+  "lint-staged": {
+    "frontend/src/**/*.{ts,tsx}": [
+      "npm --prefix frontend exec -- oxlint --fix",
+      "npm --prefix frontend exec -- prettier --write"
+    ],
+    "frontend/src/**/*.{css,json}": [
+      "npm --prefix frontend exec -- prettier --write"
+    ],
+    "backend/src/**/*.java": [
+      "bash -c 'cd backend && ./mvnw spotless:check'"
+    ]
+  }
+}

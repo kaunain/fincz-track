@@ -2,9 +2,8 @@ package com.fincz.track.notification.service;
 
 import com.fincz.track.notification.entity.Notification;
 import com.fincz.track.notification.repository.NotificationRepository;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import org.springframework.stereotype.Service;
 
 @Service
 public class NotificationService {

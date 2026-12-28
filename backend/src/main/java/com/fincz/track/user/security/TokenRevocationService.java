@@ -2,10 +2,9 @@ package com.fincz.track.user.security;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import java.time.Duration;
 
 /**
  * In-memory JWT revocation list backed by Caffeine.

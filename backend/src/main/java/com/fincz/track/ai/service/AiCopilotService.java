@@ -5,19 +5,18 @@ import com.fincz.track.portfolio.dto.PortfolioDtos.AnalyticsResponse;
 import com.fincz.track.portfolio.dto.PortfolioDtos.NetWorthResponse;
 import com.fincz.track.portfolio.service.FinancialAnalyticsService;
 import com.fincz.track.portfolio.service.PortfolioService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
-import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 @Service
 public class AiCopilotService {

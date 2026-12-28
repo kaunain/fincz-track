@@ -1,8 +1,7 @@
 package com.fincz.track.ai.service;
 
-import org.springframework.stereotype.Service;
-
 import java.util.regex.Pattern;
+import org.springframework.stereotype.Service;
 
 @Service
 public class AiGuardrailService {

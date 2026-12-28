@@ -5,15 +5,14 @@ import com.fincz.track.user.dto.UserDtos.UserResponse;
 import com.fincz.track.user.dto.UserDtos.UserUpdateRequest;
 import com.fincz.track.user.entity.User;
 import com.fincz.track.user.repository.UserRepository;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class UserService {
