@@ -10,7 +10,7 @@ RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
 COPY src src
 RUN ./mvnw package -DskipTests -Dmaven.compiler.release=26
 
-FROM eclipse-temurin:26-jre-alpine
+FROM eclipse-temurin:27-jre-alpine
 WORKDIR /app
 
 RUN addgroup -S fincz && adduser -S fincz -G fincz
