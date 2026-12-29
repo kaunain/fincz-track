@@ -3,7 +3,7 @@
 This repository follows **AI-DLC (AI-Driven Development Lifecycle)**. Read `docs/aidlc/` before making architectural changes.
 
 ## Project Structure
-- `backend/` — Java 26 + Spring Boot 4 Modular Monolith (`user`, `portfolio`, `market`, `ai`, `notification`, `common`)
+- `backend/` — Java 27 + Spring Boot 4 Modular Monolith (`user`, `portfolio`, `market`, `ai`, `notification`, `common`)
 - `frontend/` — React 19 + TypeScript + Vite + Tailwind CSS v4
 - `docs/aidlc/` — PRD, HLD Architecture, and ADRs
 - `docker-compose.yml`, `Makefile`, `start.sh` — One-command local development

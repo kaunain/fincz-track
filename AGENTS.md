@@ -1,10 +1,10 @@
 # AGENTS.md — Multi-Agent & Contributor Conventions
 
 ## Overview
-**Fincz-Track** is an open-source, AI-Native Portfolio & Market Intelligence platform built with Java 26 + Spring Boot 4 + React 19 + TypeScript.
+**Fincz-Track** is an open-source, AI-Native Portfolio & Market Intelligence platform built with Java 27 + Spring Boot 4 + React 19 + TypeScript.
 
 ## Agent Responsibilities
-- **Backend Agent:** Works in `backend/`. Maintains Java 26 / Spring Boot 4 modular monolith, JPA entities, REST controllers under `/api/*`, OpenAPI annotations, and JUnit 5 tests.
+- **Backend Agent:** Works in `backend/`. Maintains Java 27 / Spring Boot 4 modular monolith, JPA entities, REST controllers under `/api/*`, OpenAPI annotations, and JUnit 5 tests.
 - **Frontend Agent:** Works in `frontend/`. Maintains strict TypeScript (`tsconfig.json`), React 19 components, Tailwind CSS v4 styling, and API client (`src/utils/api.ts`).
 - **Docs & DevOps Agent:** Maintains `docs/aidlc/`, `.github/workflows/ci.yml`, `docker-compose.yml`, `render.yaml`, `vercel.json`, and `README.md`.
 

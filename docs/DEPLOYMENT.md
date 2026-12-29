@@ -1,6 +1,6 @@
 # Free-Tier Deployment Guide (Frontend + Backend + PostgreSQL)
 
-Fincz-Track is designed so you can run the entire stack—**React 19 Frontend**, **Java 26 + Spring Boot 4.2 Backend**, and **PostgreSQL 19**—on free cloud tiers with zero paid infrastructure.
+Fincz-Track is designed so you can run the entire stack—**React 19 Frontend**, **Java 27 + Spring Boot 4.2 Backend**, and **PostgreSQL 19**—on free cloud tiers with zero paid infrastructure.
 
 ---
 
@@ -19,7 +19,7 @@ Copy your JDBC connection details:
 
 ## 2. Backend Deployment (Free Docker Providers)
 
-The backend ships with a production multi-stage [`backend/Dockerfile`](../backend/Dockerfile) (`Java 26`, ~250–350 MB RAM footprint).
+The backend ships with a production multi-stage [`backend/Dockerfile`](../backend/Dockerfile) (`Java 27`, ~250–350 MB RAM footprint).
 
 ### Option A: Render (Recommended — `render.yaml` included)
 1. Push your fork/repo to GitHub.

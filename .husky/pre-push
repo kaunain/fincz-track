@@ -20,8 +20,8 @@ if printf '%s\n' "$CHANGED_FILES" | grep -q '^backend/'; then
   echo "[pre-push] Backend changes detected — running Spotless, Checkstyle, and tests..."
   (
     cd backend
-    if [ -z "$JAVA_HOME" ] && [ -d "$HOME/pack/jdk-26" ]; then
-      export JAVA_HOME="$HOME/pack/jdk-26"
+    if [ -z "$JAVA_HOME" ] && [ -d "$HOME/pack/jdk-27" ]; then
+      export JAVA_HOME="$HOME/pack/jdk-27"
     fi
     ./mvnw spotless:check checkstyle:check test
   )

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM maven:3.9-eclipse-temurin-26 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /app
 
 COPY mvnw .
@@ -8,9 +8,9 @@ COPY pom.xml .
 RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
 
 COPY src src
-RUN ./mvnw package -DskipTests -Dmaven.compiler.release=26
+RUN ./mvnw package -DskipTests -Dmaven.compiler.release=27
 
-FROM eclipse-temurin:26-jre-alpine
+FROM eclipse-temurin:27-jre-alpine
 WORKDIR /app
 
 RUN addgroup -S fincz && adduser -S fincz -G fincz

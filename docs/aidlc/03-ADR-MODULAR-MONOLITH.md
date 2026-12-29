@@ -12,13 +12,13 @@ While microservices are valuable for large, independently scaling teams, they in
 3. **Data Consistency Overhead:** Splitting tightly coupled domains (`user`, `portfolio`, `market`, `notification`) across 4 databases forced eventual consistency and cross-service HTTP calls where ACID transactions and in-process calls are simpler, faster, and safer.
 
 ## Decision
-Consolidate all 5 services into a single **Spring Boot 4.2 + Java 26 Modular Monolith** (`backend/`) organized by strict domain packages (`user`, `portfolio`, `market`, `ai`, `notification`, `common`) with clear architectural boundaries.
+Consolidate all 5 services into a single **Spring Boot 4.2 + Java 27 Modular Monolith** (`backend/`) organized by strict domain packages (`user`, `portfolio`, `market`, `ai`, `notification`, `common`) with clear architectural boundaries.
 
 ## Consequences
 - **Positive:**
   - Runs in **1 JVM** (~250–350 MB RAM), deploying cleanly on a single container or lightweight VM.
   - **One-command startup** via `docker compose up --build` or `./start.sh`.
   - Zero network hops between `portfolio`, `market`, and `ai` modules, eliminating partial-service failures and enabling ACID transactions.
-  - Unified Spring Boot 4.2.1 + Java 26 toolchain.
+  - Unified Spring Boot 4.2.1 + Java 27 toolchain.
 - **Negative / Trade-off:**
   - Independent horizontal scaling per domain is deferred until traffic warrants extracting a module (which remains straightforward thanks to strict package boundaries).

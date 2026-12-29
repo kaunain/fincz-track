@@ -3,9 +3,9 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Auto-detect JDK 26 if not already on PATH
-if [[ -x "$HOME/pack/jdk-26/bin/java" ]]; then
-  export JAVA_HOME="$HOME/pack/jdk-26"
+# Auto-detect JDK 27 if not already on PATH
+if [[ -x "$HOME/pack/jdk-27/bin/java" ]]; then
+  export JAVA_HOME="$HOME/pack/jdk-27"
   export PATH="$JAVA_HOME/bin:$PATH"
 fi
 
