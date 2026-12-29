@@ -1,14 +1,14 @@
 # System Architecture & High-Level Design (HLD)
 
 ## 1. Architectural Overview
-Fincz-Track follows a **Modular Monolith** architecture built on **Java 26**, **Spring Boot 4**, and **Spring Modulith**, paired with a **React 19 + TypeScript + Vite + Tailwind CSS v4** frontend.
+Fincz-Track follows a **Modular Monolith** architecture built on **Java 27**, **Spring Boot 4**, and **Spring Modulith**, paired with a **React 19 + TypeScript + Vite + Tailwind CSS v4** frontend.
 
 ```mermaid
 flowchart LR
     User["User Browser"] -->|HTTPS| FE["React 19 + TS Frontend (Vercel / Vite)"]
     FE -->|REST + JWT (/api/*)| BE["Spring Boot 4 Modular Monolith (Render / Fly.io)"]
     
-    subgraph BE ["Fincz-Track Backend (Java 26)"]
+    subgraph BE ["Fincz-Track Backend (Java 27)"]
         direction TB
         Auth["user module (JWT + TOTP 2FA + Demo Seeder)"]
         Port["portfolio module (Holdings + CAGR + Projections)"]

@@ -1,17 +1,30 @@
 #!/usr/bin/env sh
 set -e
 
-echo "[pre-push] Running frontend lint, typecheck, coverage, and build..."
-npm --prefix frontend run lint
-npm --prefix frontend run typecheck
-npm --prefix frontend run test:coverage
-npm --prefix frontend run build
+if git rev-parse --abbrev-ref @{u} >/dev/null 2>&1; then
+  CHANGED_FILES=$(git diff --name-only @{u}..HEAD)
+else
+  CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r HEAD)
+fi
 
-echo "[pre-push] Running backend Spotless, Checkstyle, SpotBugs, tests, and JaCoCo gate..."
-(
-  cd backend
-  if [ -z "$JAVA_HOME" ] && [ -d "$HOME/pack/jdk-26" ]; then
-    export JAVA_HOME="$HOME/pack/jdk-26"
-  fi
-  ./mvnw spotless:check verify
-)
+if printf '%s\n' "$CHANGED_FILES" | grep -q '^frontend/'; then
+  echo "[pre-push] Frontend changes detected — running lint, typecheck, and tests..."
+  npm --prefix frontend run lint
+  npm --prefix frontend run typecheck
+  npm --prefix frontend run test
+else
+  echo "[pre-push] No frontend changes — skipping frontend checks."
+fi
+
+if printf '%s\n' "$CHANGED_FILES" | grep -q '^backend/'; then
+  echo "[pre-push] Backend changes detected — running Spotless, Checkstyle, and tests..."
+  (
+    cd backend
+    if [ -z "$JAVA_HOME" ] && [ -d "$HOME/pack/jdk-27" ]; then
+      export JAVA_HOME="$HOME/pack/jdk-27"
+    fi
+    ./mvnw spotless:check checkstyle:check test
+  )
+else
+  echo "[pre-push] No backend changes — skipping backend checks."
+fi

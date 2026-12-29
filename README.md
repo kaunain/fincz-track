@@ -1,6 +1,6 @@
 # Fincz-Track — AI-Native Portfolio & Market Intelligence
 
-> Open-source, AI-native **Java 26 + Spring Boot 4.2 Modular Monolith** and **React 19 + TypeScript + Tailwind CSS v4** platform for multi-asset portfolio tracking, tax optimization, and financial intelligence.
+> Open-source, AI-native **Java 27 + Spring Boot 4.2 Modular Monolith** and **React 19 + TypeScript + Tailwind CSS v4** platform for multi-asset portfolio tracking, tax optimization, and financial intelligence.
 
 Built by **[Kaunain Ahmad](https://kaunain.fincz.com/)** following **AI-DLC (AI-Driven Development Lifecycle)**.
 
@@ -21,7 +21,7 @@ Retail investors juggle stocks, mutual funds, ELSS, and retirement accounts (NPS
 
 ```mermaid
 flowchart LR
-    FE["React 19 + TypeScript + Tailwind v4"] -->|/api/*| BE["Spring Boot 4 Modular Monolith (Java 26)"]
+    FE["React 19 + TypeScript + Tailwind v4"] -->|/api/*| BE["Spring Boot 4 Modular Monolith (Java 27)"]
     subgraph BE
         U["user (JWT + TOTP 2FA)"]
         P["portfolio (Holdings + CAGR + Projections)"]
@@ -68,7 +68,7 @@ docker compose up --build
 ```bash
 ./start.sh
 ```
-Auto-detects `~/pack/jdk-26` (or falls back to Docker if Java is unavailable) and runs the backend on `:8080` (H2 in-memory DB by default) + frontend on `:5173`.
+Auto-detects `~/pack/jdk-27` (or falls back to Docker if Java is unavailable) and runs the backend on `:8080` (H2 in-memory DB by default) + frontend on `:5173`.
 
 ---
 

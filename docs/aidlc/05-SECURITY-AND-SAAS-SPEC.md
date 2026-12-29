@@ -1,7 +1,7 @@
 # 05 — Security, RBAC & SaaS Hardening Specification (AI-DLC)
 
 **Status:** Approved & Implemented  
-**Architecture:** Java 26 / Spring Boot 4.2.1 Modular Monolith + React 19.3 / TypeScript 7.1
+**Architecture:** Java 27 / Spring Boot 4.2.1 Modular Monolith + React 19.3 / TypeScript 7.1
 
 ---
 

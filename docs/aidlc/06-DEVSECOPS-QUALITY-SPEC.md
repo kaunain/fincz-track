@@ -1,7 +1,7 @@
 # 06 — DevSecOps, Code Quality, Git Hooks & Coverage Specification (AI-DLC)
 
 **Status:** Approved & Implemented  
-**Architecture:** Java 26 / Spring Boot 4.2.1 Modular Monolith + React 19.3 / TypeScript 7.1 + GitHub Actions CI/CD
+**Architecture:** Java 27 / Spring Boot 4.2.1 Modular Monolith + React 19.3 / TypeScript 7.1 + GitHub Actions CI/CD
 
 ---
 
@@ -27,7 +27,7 @@
 - **Backend Static Analysis & Formatting (`backend/pom.xml`):**
   - **Spotless (`spotless-maven-plugin`):** Enforces consistent Java formatting (`spotless:check` in CI/hooks, `spotless:apply` to auto-format).
   - **Checkstyle (`maven-checkstyle-plugin`):** Enforces clean Java conventions (unused imports, whitespace, braces, switch defaults, complexity guards) with `backend/checkstyle.xml`.
-  - Deep Java 26 bytecode/SAST analysis is handled by **CodeQL** and **SonarCloud** in CI.
+  - Deep Java 27 bytecode/SAST analysis is handled by **CodeQL** and **SonarCloud** in CI.
 - **Frontend Linting & Formatting (`frontend/`):**
   - **Oxlint (`.oxlintrc.json`):** Fast TypeScript 7 + React Hooks linting (`oxlint src`).
   - **Prettier (`.prettierrc`):** Consistent formatting across `.ts`, `.tsx`, `.css`, `.json`.
@@ -71,7 +71,7 @@
 ---
 
 ## 3. Verification Checklist (Before Marking Done)
-1. `cd backend && JAVA_HOME="$HOME/pack/jdk-26" ./mvnw spotless:check verify` passes (all JUnit tests, Checkstyle, SpotBugs, and >=60% JaCoCo gate).
+1. `cd backend && JAVA_HOME="$HOME/pack/jdk-27" ./mvnw spotless:check verify` passes (all JUnit tests, Checkstyle, SpotBugs, and >=60% JaCoCo gate).
 2. `cd frontend && npm run lint && npm run typecheck && npm run test:coverage && npm run build` passes (zero lint/type errors, >=60% Vitest coverage gate, clean production build).
 3. `node scripts/check-secrets.mjs` executes cleanly on repository files and `.husky/pre-commit` & `.husky/pre-push` are executable and verified.
 4. No broken imports, hardcoded secrets, or regressions in Demo Mode (`demo@fincz.com`).

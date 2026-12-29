@@ -18,8 +18,8 @@
     <description>AI-Native Portfolio &amp; Market Intelligence Modular Monolith</description>
 
     <properties>
-        <java.version>26</java.version>
-        <maven.compiler.release>26</maven.compiler.release>
+        <java.version>27</java.version>
+        <maven.compiler.release>27</maven.compiler.release>
         <jjwt.version>0.13.0</jjwt.version>
         <totp.version>1.7.1</totp.version>
         <commons-csv.version>1.14.1</commons-csv.version>
@@ -130,7 +130,7 @@
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
-                <version>2.44.4</version>
+                <version>3.12.0</version>
                 <configuration>
                     <java>
                         <includes>
@@ -170,7 +170,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.14</version>
+                <version>0.8.16</version>
                 <executions>
                     <execution>
                         <id>jacoco-prepare-agent</id>
