@@ -21,7 +21,7 @@ init_service_db() {
         $POSTGRES -d postgres -c "CREATE DATABASE $db_name"
     
     # Run the schema SQL if provided
-    if [ -n "$sql_content" ]; then
+    if [[ -n "$sql_content" ]]; then
         echo "   Applying schema to $db_name..."
         $POSTGRES -d "$db_name" <<EOSQL
 $sql_content

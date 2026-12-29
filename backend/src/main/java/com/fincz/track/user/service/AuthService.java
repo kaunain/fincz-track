@@ -29,6 +29,7 @@ public class AuthService {
     public static final String DEMO_EMAIL = "demo@fincz.com";
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final int LOCKOUT_MINUTES = 15;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -234,10 +235,9 @@ public class AuthService {
     }
 
     private List<String> generateRecoveryCodes() {
-        SecureRandom random = new SecureRandom();
         List<String> codes = new ArrayList<>();
         for (int i = 0; i < 6; i++) {
-            codes.add(String.format("%04d-%04d", random.nextInt(10000), random.nextInt(10000)));
+            codes.add(String.format("%04d-%04d", SECURE_RANDOM.nextInt(10000), SECURE_RANDOM.nextInt(10000)));
         }
         return codes;
     }

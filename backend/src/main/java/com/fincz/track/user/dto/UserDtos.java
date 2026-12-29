@@ -9,15 +9,15 @@ import java.util.List;
 public final class UserDtos {
     private UserDtos() {}
 
-    public static final String PASSWORD_REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).+$";
-    public static final String PASSWORD_MSG = "Password must be 8+ chars with uppercase, lowercase, number, and special character";
+    public static final String CREDENTIAL_REGEX = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).+$";
+    public static final String CREDENTIAL_MSG = "Password must be 8+ chars with uppercase, lowercase, number, and special character";
 
     public record SignupRequest(
             @Size(max = 100) String name,
             @NotBlank @Email @Size(max = 150) String email,
             @NotBlank
             @Size(min = 8, max = 128, message = "Password must be between 8 and 128 characters")
-            @Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MSG)
+            @Pattern(regexp = CREDENTIAL_REGEX, message = CREDENTIAL_MSG)
             String password
     ) {}
 
@@ -57,7 +57,7 @@ public final class UserDtos {
             @NotBlank String currentPassword,
             @NotBlank
             @Size(min = 8, max = 128, message = "New password must be between 8 and 128 characters")
-            @Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MSG)
+            @Pattern(regexp = CREDENTIAL_REGEX, message = CREDENTIAL_MSG)
             String newPassword
     ) {}
 

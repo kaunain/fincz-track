@@ -28,16 +28,18 @@ export default function PostLoginSandboxModal() {
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="sandbox-modal-title"
-      onClick={handleClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+      <button
+        type="button"
+        aria-label="Close public sandbox notice"
+        onClick={handleClose}
+        className="fixed inset-0 cursor-default bg-transparent"
+      />
       <div
-        className="relative w-full max-w-md rounded-2xl border border-amber-300 bg-white p-6 shadow-2xl dark:border-amber-800 dark:bg-slate-900"
-        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sandbox-modal-title"
+        className="relative z-10 w-full max-w-md rounded-2xl border border-amber-300 bg-white p-6 shadow-2xl dark:border-amber-800 dark:bg-slate-900"
       >
         <button
           type="button"
@@ -53,7 +55,10 @@ export default function PostLoginSandboxModal() {
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div>
-            <h2 id="sandbox-modal-title" className="text-lg font-bold text-slate-900 dark:text-white">
+            <h2
+              id="sandbox-modal-title"
+              className="text-lg font-bold text-slate-900 dark:text-white"
+            >
               Public Sandbox Notice
             </h2>
             <p className="text-xs font-medium text-amber-700 dark:text-amber-400">

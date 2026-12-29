@@ -50,13 +50,18 @@ export default function AddInvestment() {
     <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <h1 className="text-xl font-bold text-slate-900 dark:text-white">Add New Investment</h1>
-        <p className="mt-1 text-sm text-slate-500">Track Indian stocks, mutual funds, ETFs, ELSS, NPS, or bonds.</p>
+        <p className="mt-1 text-sm text-slate-500">
+          Track Indian stocks, mutual funds, ETFs, ELSS, NPS, or bonds.
+        </p>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium">Asset Type</label>
+              <label htmlFor="investment-type" className="mb-1 block text-sm font-medium">
+                Asset Type
+              </label>
               <select
+                id="investment-type"
                 value={type}
                 onChange={(e) => setType(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"
@@ -70,9 +75,12 @@ export default function AddInvestment() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium">Ticker / Symbol</label>
+              <label htmlFor="investment-symbol" className="mb-1 block text-sm font-medium">
+                Ticker / Symbol
+              </label>
               <div className="flex gap-2">
                 <input
+                  id="investment-symbol"
                   type="text"
                   required
                   value={symbol}
@@ -87,8 +95,11 @@ export default function AddInvestment() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Asset Name</label>
+            <label htmlFor="investment-name" className="mb-1 block text-sm font-medium">
+              Asset Name
+            </label>
             <input
+              id="investment-name"
               type="text"
               required
               value={name}
@@ -100,8 +111,11 @@ export default function AddInvestment() {
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-sm font-medium">Units</label>
+              <label htmlFor="investment-units" className="mb-1 block text-sm font-medium">
+                Units
+              </label>
               <input
+                id="investment-units"
                 type="number"
                 step="0.0001"
                 required
@@ -111,8 +125,11 @@ export default function AddInvestment() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium">Buy Price (₹)</label>
+              <label htmlFor="investment-buy-price" className="mb-1 block text-sm font-medium">
+                Buy Price (₹)
+              </label>
               <input
+                id="investment-buy-price"
                 type="number"
                 step="0.01"
                 required
@@ -122,8 +139,11 @@ export default function AddInvestment() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium">Purchase Date</label>
+              <label htmlFor="investment-purchase-date" className="mb-1 block text-sm font-medium">
+                Purchase Date
+              </label>
               <input
+                id="investment-purchase-date"
                 type="date"
                 required
                 value={purchaseDate}

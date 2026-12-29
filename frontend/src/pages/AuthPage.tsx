@@ -55,7 +55,9 @@ export default function AuthPage() {
         navigate('/dashboard');
       }
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Authentication failed';
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Authentication failed';
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -99,7 +101,9 @@ export default function AuthPage() {
             <div className="w-full border-t border-slate-200 dark:border-slate-800" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white px-2 text-slate-400 dark:bg-slate-900">or sign in with email</span>
+            <span className="bg-white px-2 text-slate-400 dark:bg-slate-900">
+              or sign in with email
+            </span>
           </div>
         </div>
 
@@ -123,8 +127,14 @@ export default function AuthPage() {
             <>
               {isSignup && (
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Full Name</label>
+                  <label
+                    htmlFor="auth-name"
+                    className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                  >
+                    Full Name
+                  </label>
                   <input
+                    id="auth-name"
                     type="text"
                     required
                     value={name}
@@ -135,8 +145,14 @@ export default function AuthPage() {
                 </div>
               )}
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
+                <label
+                  htmlFor="auth-email"
+                  className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                >
+                  Email
+                </label>
                 <input
+                  id="auth-email"
                   type="email"
                   required
                   value={email}
@@ -146,8 +162,14 @@ export default function AuthPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
+                <label
+                  htmlFor="auth-password"
+                  className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                >
+                  Password
+                </label>
                 <input
+                  id="auth-password"
                   type="password"
                   required
                   minLength={isSignup ? 8 : 1}
@@ -170,7 +192,13 @@ export default function AuthPage() {
             disabled={loading}
             className="w-full rounded-xl border border-slate-300 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
           >
-            {loading ? 'Please wait...' : mfaTempToken ? 'Verify 2FA' : isSignup ? 'Create Account' : 'Sign In'}
+            {loading
+              ? 'Please wait...'
+              : mfaTempToken
+                ? 'Verify 2FA'
+                : isSignup
+                  ? 'Create Account'
+                  : 'Sign In'}
           </button>
         </form>
 

@@ -95,7 +95,10 @@ export default function ProfileSettings() {
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
-      <form onSubmit={(e) => void saveProfile(e)} className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+      <form
+        onSubmit={(e) => void saveProfile(e)}
+        className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-bold">Profile Settings</h1>
           <span
@@ -111,27 +114,66 @@ export default function ProfileSettings() {
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium">First Name</label>
-            <input value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+            <label htmlFor="profile-first-name" className="mb-1 block text-sm font-medium">
+              First Name
+            </label>
+            <input
+              id="profile-first-name"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium">Last Name</label>
-            <input value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+            <label htmlFor="profile-last-name" className="mb-1 block text-sm font-medium">
+              Last Name
+            </label>
+            <input
+              id="profile-last-name"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium">Occupation</label>
-            <input value={occupation} onChange={(e) => setOccupation(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+            <label htmlFor="profile-occupation" className="mb-1 block text-sm font-medium">
+              Occupation
+            </label>
+            <input
+              id="profile-occupation"
+              value={occupation}
+              onChange={(e) => setOccupation(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium">City</label>
-            <input value={city} onChange={(e) => setCity(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+            <label htmlFor="profile-city" className="mb-1 block text-sm font-medium">
+              City
+            </label>
+            <input
+              id="profile-city"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
           </div>
         </div>
         <div className="mt-4">
-          <label className="mb-1 block text-sm font-medium">Financial Goals</label>
-          <textarea rows={3} value={financialGoals} onChange={(e) => setFinancialGoals(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+          <label htmlFor="profile-financial-goals" className="mb-1 block text-sm font-medium">
+            Financial Goals
+          </label>
+          <textarea
+            id="profile-financial-goals"
+            rows={3}
+            value={financialGoals}
+            onChange={(e) => setFinancialGoals(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+          />
         </div>
-        <button type="submit" className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+        <button
+          type="submit"
+          className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+        >
           Save Profile
         </button>
       </form>
@@ -140,20 +182,28 @@ export default function ProfileSettings() {
         <div className="flex items-start gap-3 rounded-2xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-200">
           <Lock className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            Security credential &amp; 2FA changes are locked in <strong>Demo Sandbox</strong> mode so other visitors aren&apos;t locked out. Sign up for a personal account to manage passwords and TOTP 2FA.
+            Security credential &amp; 2FA changes are locked in <strong>Demo Sandbox</strong> mode
+            so other visitors aren&apos;t locked out. Sign up for a personal account to manage
+            passwords and TOTP 2FA.
           </span>
         </div>
       )}
 
-      <form onSubmit={(e) => void handleChangePassword(e)} className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+      <form
+        onSubmit={(e) => void handleChangePassword(e)}
+        className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+      >
         <div className="flex items-center gap-2">
           <KeyRound className="h-5 w-5 text-indigo-600" />
           <h2 className="text-base font-semibold">Change Password</h2>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium">Current Password</label>
+            <label htmlFor="profile-current-password" className="mb-1 block text-sm font-medium">
+              Current Password
+            </label>
             <input
+              id="profile-current-password"
               type="password"
               required
               disabled={isDemo}
@@ -163,8 +213,11 @@ export default function ProfileSettings() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium">New Password</label>
+            <label htmlFor="profile-new-password" className="mb-1 block text-sm font-medium">
+              New Password
+            </label>
             <input
+              id="profile-new-password"
               type="password"
               required
               minLength={8}
@@ -175,7 +228,9 @@ export default function ProfileSettings() {
             />
           </div>
         </div>
-        <p className="mt-2 text-xs text-slate-500">Min 8 chars with uppercase, lowercase, number, and special character.</p>
+        <p className="mt-2 text-xs text-slate-500">
+          Min 8 chars with uppercase, lowercase, number, and special character.
+        </p>
         <button
           type="submit"
           disabled={isDemo}
@@ -216,7 +271,9 @@ export default function ProfileSettings() {
               <QRCodeSVG value={mfaSetup.qrCodeUri} size={130} />
             </div>
             <div className="space-y-2">
-              <p className="text-xs text-slate-500">Scan this QR code in Google Authenticator / Authy, then enter the 6-digit code:</p>
+              <p className="text-xs text-slate-500">
+                Scan this QR code in Google Authenticator / Authy, then enter the 6-digit code:
+              </p>
               <div className="flex gap-2">
                 <input
                   value={totpCode}
@@ -224,7 +281,10 @@ export default function ProfileSettings() {
                   placeholder="123456"
                   className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800"
                 />
-                <button onClick={() => void confirmMfa()} className="rounded-xl bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white">
+                <button
+                  onClick={() => void confirmMfa()}
+                  className="rounded-xl bg-indigo-600 px-4 py-1.5 text-sm font-semibold text-white"
+                >
                   Verify
                 </button>
               </div>
@@ -245,7 +305,9 @@ export default function ProfileSettings() {
             {auditLogs.map((entry) => (
               <li key={entry.id} className="flex items-center justify-between gap-4 py-2.5 text-xs">
                 <div>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">{entry.eventType}</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">
+                    {entry.eventType}
+                  </span>
                   <span className="ml-2 text-slate-500 dark:text-slate-400">{entry.details}</span>
                 </div>
                 <span className="shrink-0 text-slate-400">

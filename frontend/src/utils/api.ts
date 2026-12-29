@@ -56,11 +56,16 @@ export const authAPI = {
     apiClient.post<AuthResponse>('/auth/login', { email, password }),
   demoLogin: () => apiClient.post<AuthResponse>('/auth/demo'),
   setupMfa: () =>
-    apiClient.get<{ secret: string; qrCodeUri: string; recoveryCodes: string[] }>('/auth/mfa/setup'),
+    apiClient.get<{ secret: string; qrCodeUri: string; recoveryCodes: string[] }>(
+      '/auth/mfa/setup'
+    ),
   enableMfa: (code: string) => apiClient.post('/auth/mfa/enable', { code }),
   disableMfa: () => apiClient.post('/auth/mfa/disable'),
   verifyMfa: (tempToken: string, code: string) =>
-    apiClient.post<{ token: string; email: string; deviceToken: string }>('/auth/mfa/verify', { tempToken, code }),
+    apiClient.post<{ token: string; email: string; deviceToken: string }>('/auth/mfa/verify', {
+      tempToken,
+      code,
+    }),
   changePassword: (currentPassword: string, newPassword: string) =>
     apiClient.put('/auth/change-password', { currentPassword, newPassword }),
   logout: () => apiClient.post<{ message: string }>('/auth/logout'),
@@ -80,24 +85,35 @@ export const adminAPI = {
 export const portfolioAPI = {
   getPortfolio: () => apiClient.get<{ content: Investment[] }>('/portfolio?size=100'),
   addInvestment: (data: AddInvestmentPayload) => apiClient.post<Investment>('/portfolio/add', data),
-  deleteInvestment: (id: number) => apiClient.delete(`/portfolio/${id}`),
-  bulkAdd: (data: AddInvestmentPayload[]) => apiClient.post<{ imported: number }>('/portfolio/bulk', data),
+  deleteInvestment: (id: number) => {
+    const safeId = Number(id);
+    if (!Number.isInteger(safeId) || safeId <= 0) {
+      return Promise.reject(new Error('Invalid investment id'));
+    }
+    return apiClient.delete(`/portfolio/${encodeURIComponent(String(safeId))}`);
+  },
+  bulkAdd: (data: AddInvestmentPayload[]) =>
+    apiClient.post<{ imported: number }>('/portfolio/bulk', data),
   syncPrices: () => apiClient.put<{ updated: number }>('/portfolio/prices'),
   getNetWorth: () => apiClient.get<NetWorthResponse>('/portfolio/networth'),
   getAnalyticsSummary: () => apiClient.get<AnalyticsResponse>('/portfolio/analytics/summary'),
   getProjection: (years: number, monthly: number) =>
-    apiClient.get<ProjectionResponse>(`/portfolio/analytics/projection?years=${years}&monthly=${monthly}`),
+    apiClient.get<ProjectionResponse>(
+      `/portfolio/analytics/projection?years=${years}&monthly=${monthly}`
+    ),
   exportMarketRegistry: () =>
     apiClient.get<Blob>('/portfolio/export-market-registry', { responseType: 'blob' }),
 };
 
 export const marketAPI = {
-  getPrice: (symbol: string) => apiClient.get<StockPriceResponse>(`/market/price/${symbol}`),
+  getPrice: (symbol: string) => {
+    const cleanSymbol = symbol.trim().replace(/[^A-Za-z0-9._-]/g, '');
+    return apiClient.get<StockPriceResponse>(`/market/price/${encodeURIComponent(cleanSymbol)}`);
+  },
 };
 
 export const aiAPI = {
-  askCopilot: (question: string) =>
-    apiClient.post<AiCopilotResponse>('/ai/copilot', { question }),
+  askCopilot: (question: string) => apiClient.post<AiCopilotResponse>('/ai/copilot', { question }),
   parseCsv: (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
