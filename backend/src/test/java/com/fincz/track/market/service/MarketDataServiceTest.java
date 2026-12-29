@@ -47,5 +47,9 @@ class MarketDataServiceTest {
 
         StockPriceResponse nps = service.getStockPrice("NPS_TIER1");
         assertEquals(new BigDecimal("42.15"), nps.price());
+
+        assertTrue(service.searchAssets("hd").isEmpty());
+        var matches = service.searchAssets("hdfc");
+        assertTrue(matches.stream().anyMatch(m -> "HDFCBANK.NS".equals(m.symbol())));
     }
 }

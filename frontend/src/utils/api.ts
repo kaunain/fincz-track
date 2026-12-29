@@ -4,6 +4,7 @@ import type {
   AdminStatsResponse,
   AiCopilotResponse,
   AnalyticsResponse,
+  AssetSearchResult,
   AuthResponse,
   Investment,
   NetWorthResponse,
@@ -92,6 +93,13 @@ export const portfolioAPI = {
     }
     return apiClient.delete(`/portfolio/${encodeURIComponent(String(safeId))}`);
   },
+  updateInvestment: (id: number, data: AddInvestmentPayload) => {
+    const safeId = Number(id);
+    if (!Number.isInteger(safeId) || safeId <= 0) {
+      return Promise.reject(new Error('Invalid investment id'));
+    }
+    return apiClient.put<Investment>(`/portfolio/${encodeURIComponent(String(safeId))}`, data);
+  },
   bulkAdd: (data: AddInvestmentPayload[]) =>
     apiClient.post<{ imported: number }>('/portfolio/bulk', data),
   syncPrices: () => apiClient.put<{ updated: number }>('/portfolio/prices'),
@@ -108,8 +116,10 @@ export const portfolioAPI = {
 export const marketAPI = {
   getPrice: (symbol: string) => {
     const cleanSymbol = symbol.trim().replace(/[^A-Za-z0-9._-]/g, '');
-    return apiClient.get<StockPriceResponse>(`/market/price/${encodeURIComponent(cleanSymbol)}`);
+    return apiClient.get<StockPriceResponse>('/market/price', { params: { symbol: cleanSymbol } });
   },
+  searchAssets: (query: string) =>
+    apiClient.get<AssetSearchResult[]>('/market/search', { params: { q: query.trim() } }),
 };
 
 export const aiAPI = {

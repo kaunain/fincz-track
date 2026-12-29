@@ -37,6 +37,12 @@ public class Investment {
     @Column(nullable = false)
     private LocalDate purchaseDate;
 
+    @Column(length = 60)
+    private String broker;
+
+    @Column(length = 250)
+    private String notes;
+
     @Column(updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -68,6 +74,10 @@ public class Investment {
     public void setCurrentPrice(BigDecimal currentPrice) { this.currentPrice = currentPrice; }
     public LocalDate getPurchaseDate() { return purchaseDate; }
     public void setPurchaseDate(LocalDate purchaseDate) { this.purchaseDate = purchaseDate; }
+    public String getBroker() { return broker; }
+    public void setBroker(String broker) { this.broker = broker; }
+    public String getNotes() { return notes; }
+    public void setNotes(String notes) { this.notes = notes; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

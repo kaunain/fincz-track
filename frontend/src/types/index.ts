@@ -38,6 +38,8 @@ export interface Investment {
   profitLoss: number;
   returnPercent: number;
   purchaseDate: string;
+  broker?: string;
+  notes?: string;
 }
 
 export interface AddInvestmentPayload {
@@ -48,6 +50,15 @@ export interface AddInvestmentPayload {
   buyPrice: number;
   currentPrice?: number;
   purchaseDate: string;
+  broker?: string;
+  notes?: string;
+}
+
+export interface AssetSearchResult {
+  symbol: string;
+  name: string;
+  type: InvestmentType | string;
+  source: string;
 }
 
 export interface NetWorthResponse {

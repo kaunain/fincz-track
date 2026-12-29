@@ -86,9 +86,17 @@ class ApiIntegrationTest {
                         .header("X-Forwarded-For", "198.51.100.21")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"STOCKS\",\"name\":\"TCS\",\"symbol\":\"TCS.NS\","
-                                + "\"units\":2,\"buyPrice\":3500,\"purchaseDate\":\"2026-01-15\"}"))
+                                + "\"units\":2,\"buyPrice\":3500,\"purchaseDate\":\"2026-01-15\","
+                                + "\"broker\":\"Zerodha\",\"notes\":\"Core IT\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.symbol").value("TCS.NS"));
+                .andExpect(jsonPath("$.symbol").value("TCS.NS"))
+                .andExpect(jsonPath("$.broker").value("Zerodha"));
+
+        mockMvc.perform(get("/market/search?q=hdfc")
+                        .header("Authorization", "Bearer " + demoToken)
+                        .header("X-Forwarded-For", "198.51.100.21"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].symbol").isNotEmpty());
 
         mockMvc.perform(get("/portfolio/networth")
                         .header("Authorization", "Bearer " + demoToken)

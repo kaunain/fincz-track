@@ -26,4 +26,11 @@ public final class MarketDtos {
             LocalDateTime lastSyncedAt,
             String lastStatus
     ) {}
+
+    public record AssetSearchResult(
+            String symbol,
+            String name,
+            String type,
+            String source
+    ) {}
 }

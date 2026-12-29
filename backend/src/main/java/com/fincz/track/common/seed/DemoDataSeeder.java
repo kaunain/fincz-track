@@ -109,6 +109,7 @@ public class DemoDataSeeder implements CommandLineRunner {
         log.info("Seeded configured admin account {}", normalized);
     }
 
+    @SuppressWarnings("java:S6437") // Intentional public 1-click sandbox demo credential
     private void seedDemoAccount() {
 
         User demo = new User();
@@ -124,13 +125,13 @@ public class DemoDataSeeder implements CommandLineRunner {
         userRepository.save(demo);
 
         List<Investment> sampleHoldings = List.of(
-                create(AuthService.DEMO_EMAIL, "STOCKS", "HDFC Bank Ltd", "HDFCBANK.NS", "45", "1490.00", "1745.50", LocalDate.now().minusMonths(18)),
-                create(AuthService.DEMO_EMAIL, "STOCKS", "Reliance Industries", "RELIANCE.NS", "60", "1180.00", "1298.40", LocalDate.now().minusMonths(14)),
-                create(AuthService.DEMO_EMAIL, "STOCKS", "Tata Consultancy Services", "TCS.NS", "20", "3550.00", "4120.75", LocalDate.now().minusMonths(22)),
-                create(AuthService.DEMO_EMAIL, "MUTUAL_FUNDS", "Parag Parikh Flexi Cap", "PPFCF", "1250", "68.20", "86.45", LocalDate.now().minusMonths(20)),
-                create(AuthService.DEMO_EMAIL, "ETF", "Nippon India ETF Nifty 50 BeES", "NIFTYBEES.NS", "150", "232.00", "272.40", LocalDate.now().minusMonths(15)),
-                create(AuthService.DEMO_EMAIL, "ELSS", "Mirae Asset ELSS Tax Saver", "MIRAE_ELSS", "1800", "38.50", "48.90", LocalDate.now().minusMonths(11)),
-                create(AuthService.DEMO_EMAIL, "NPS", "NPS Tier-1 Equity + Corp", "NPS_TIER1", "950", "36.00", "42.15", LocalDate.now().minusMonths(16))
+                create(AuthService.DEMO_EMAIL, "STOCKS", "HDFC Bank Ltd", "HDFCBANK.NS", "45", "1490.00", "1745.50", LocalDate.now().minusMonths(18), "Zerodha", "Core banking holding"),
+                create(AuthService.DEMO_EMAIL, "STOCKS", "Reliance Industries", "RELIANCE.NS", "60", "1180.00", "1298.40", LocalDate.now().minusMonths(14), "Zerodha", "Long-term compounder"),
+                create(AuthService.DEMO_EMAIL, "STOCKS", "Tata Consultancy Services", "TCS.NS", "20", "3550.00", "4120.75", LocalDate.now().minusMonths(22), "Groww", "IT sector anchor"),
+                create(AuthService.DEMO_EMAIL, "MUTUAL_FUNDS", "Parag Parikh Flexi Cap", "PPFCF", "1250", "68.20", "86.45", LocalDate.now().minusMonths(20), "Coin", "Monthly SIP"),
+                create(AuthService.DEMO_EMAIL, "ETF", "Nippon India ETF Nifty 50 BeES", "NIFTYBEES.NS", "150", "232.00", "272.40", LocalDate.now().minusMonths(15), "Zerodha", "Nifty 50 index core"),
+                create(AuthService.DEMO_EMAIL, "ELSS", "Mirae Asset ELSS Tax Saver", "MIRAE_ELSS", "1800", "38.50", "48.90", LocalDate.now().minusMonths(11), "Kuvera", "Section 80C tax saver"),
+                create(AuthService.DEMO_EMAIL, "NPS", "NPS Tier-1 Equity + Corp", "NPS_TIER1", "950", "36.00", "42.15", LocalDate.now().minusMonths(16), "NPS CRA", "Section 80CCD(1B)")
         );
         investmentRepository.saveAll(sampleHoldings);
 
@@ -146,7 +147,8 @@ public class DemoDataSeeder implements CommandLineRunner {
 
     private Investment create(
             String email, String type, String name, String symbol,
-            String units, String buy, String current, LocalDate date) {
+            String units, String buy, String current, LocalDate date,
+            String broker, String notes) {
         Investment inv = new Investment();
         inv.setUserEmail(email);
         inv.setType(type);
@@ -156,6 +158,8 @@ public class DemoDataSeeder implements CommandLineRunner {
         inv.setBuyPrice(new BigDecimal(buy));
         inv.setCurrentPrice(new BigDecimal(current));
         inv.setPurchaseDate(date);
+        inv.setBroker(broker);
+        inv.setNotes(notes);
         return inv;
     }
 }

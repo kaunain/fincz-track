@@ -63,6 +63,27 @@ describe('API client modules', () => {
       purchaseDate: '2026-01-01',
     });
     await portfolioAPI.deleteInvestment(1);
+    await portfolioAPI.updateInvestment(1, {
+      type: 'STOCKS',
+      name: 'TCS',
+      symbol: 'TCS.NS',
+      units: 2,
+      buyPrice: 3600,
+      purchaseDate: '2026-01-01',
+      broker: 'Zerodha',
+      notes: 'Updated',
+    });
+    await expect(portfolioAPI.deleteInvestment(0)).rejects.toThrow('Invalid investment id');
+    await expect(
+      portfolioAPI.updateInvestment(-1, {
+        type: 'STOCKS',
+        name: 'TCS',
+        symbol: 'TCS.NS',
+        units: 1,
+        buyPrice: 3500,
+        purchaseDate: '2026-01-01',
+      })
+    ).rejects.toThrow('Invalid investment id');
     await portfolioAPI.bulkAdd([]);
     await portfolioAPI.syncPrices();
     await portfolioAPI.getNetWorth();
@@ -71,12 +92,18 @@ describe('API client modules', () => {
     await portfolioAPI.exportMarketRegistry();
 
     await marketAPI.getPrice('TCS.NS');
+    await marketAPI.searchAssets('hdfc');
     await aiAPI.askCopilot('How is my portfolio?');
 
     expect(mockPost).toHaveBeenCalledWith('/auth/demo');
+    expect(mockPut).toHaveBeenCalledWith(
+      '/portfolio/1',
+      expect.objectContaining({ broker: 'Zerodha' })
+    );
     expect(mockGet).toHaveBeenCalledWith('/users/me/audit-logs');
     expect(mockGet).toHaveBeenCalledWith('/admin/stats');
-    expect(mockGet).toHaveBeenCalledWith('/market/price/TCS.NS');
+    expect(mockGet).toHaveBeenCalledWith('/market/price', { params: { symbol: 'TCS.NS' } });
+    expect(mockGet).toHaveBeenCalledWith('/market/search', { params: { q: 'hdfc' } });
     expect(mockPost).toHaveBeenCalledWith('/ai/copilot', { question: 'How is my portfolio?' });
   });
 

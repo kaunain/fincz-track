@@ -1,10 +1,12 @@
 package com.fincz.track.market.controller;
 
 import com.fincz.track.common.exception.ApiException;
+import com.fincz.track.market.dto.MarketDtos.AssetSearchResult;
 import com.fincz.track.market.dto.MarketDtos.StockPriceResponse;
 import com.fincz.track.market.dto.MarketDtos.SyncStatusResponse;
 import com.fincz.track.market.service.MarketDataService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,10 +27,24 @@ public class MarketDataController {
 
     @GetMapping("/price/{symbol}")
     public ResponseEntity<StockPriceResponse> getStockPrice(@PathVariable String symbol) {
+        return lookupPriceResponse(symbol);
+    }
+
+    @GetMapping("/price")
+    public ResponseEntity<StockPriceResponse> getStockPriceByQuery(@RequestParam String symbol) {
+        return lookupPriceResponse(symbol);
+    }
+
+    private ResponseEntity<StockPriceResponse> lookupPriceResponse(String symbol) {
         if (symbol == null || !SYMBOL_PATTERN.matcher(symbol.trim()).matches()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid market symbol format");
         }
         return ResponseEntity.ok(marketDataService.getStockPrice(symbol.trim()));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<AssetSearchResult>> searchAssets(@RequestParam(defaultValue = "") String q) {
+        return ResponseEntity.ok(marketDataService.searchAssets(q));
     }
 
     @GetMapping("/sync/status")

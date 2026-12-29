@@ -3,6 +3,7 @@ package com.fincz.track.portfolio.dto;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
@@ -17,7 +18,9 @@ public final class PortfolioDtos {
             @NotNull @DecimalMin("0.0001") BigDecimal units,
             @NotNull @DecimalMin("0.01") BigDecimal buyPrice,
             BigDecimal currentPrice,
-            @NotNull LocalDate purchaseDate
+            @NotNull LocalDate purchaseDate,
+            @Size(max = 60) String broker,
+            @Size(max = 250) String notes
     ) {}
 
     public record PortfolioResponse(
@@ -32,7 +35,9 @@ public final class PortfolioDtos {
             BigDecimal currentValue,
             BigDecimal profitLoss,
             BigDecimal returnPercent,
-            LocalDate purchaseDate
+            LocalDate purchaseDate,
+            String broker,
+            String notes
     ) {}
 
     public record NetWorthResponse(

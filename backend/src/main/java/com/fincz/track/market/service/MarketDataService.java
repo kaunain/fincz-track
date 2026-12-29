@@ -1,5 +1,6 @@
 package com.fincz.track.market.service;
 
+import com.fincz.track.market.dto.MarketDtos.AssetSearchResult;
 import com.fincz.track.market.dto.MarketDtos.StockPriceResponse;
 import com.fincz.track.market.dto.MarketDtos.SyncStatusResponse;
 import com.fincz.track.market.entity.StockPrice;
@@ -7,7 +8,9 @@ import com.fincz.track.market.repository.StockPriceRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import org.slf4j.Logger;
@@ -68,6 +71,32 @@ public class MarketDataService {
             "HDFC_MIDCAP", "118989",
             "SBI_BLUECHIP", "119598",
             "AXIS_ELSS", "120503"
+    );
+
+    private static final List<AssetSearchResult> CURATED_ASSETS = List.of(
+            new AssetSearchResult("HDFCBANK.NS", "HDFC Bank Ltd", "STOCKS", "fincz-india-catalog"),
+            new AssetSearchResult("RELIANCE.NS", "Reliance Industries Ltd", "STOCKS", "fincz-india-catalog"),
+            new AssetSearchResult("TCS.NS", "Tata Consultancy Services Ltd", "STOCKS", "fincz-india-catalog"),
+            new AssetSearchResult("HCLTECH.NS", "HCL Technologies Ltd", "STOCKS", "fincz-india-catalog"),
+            new AssetSearchResult("ICICIBANK.NS", "ICICI Bank Ltd", "STOCKS", "fincz-india-catalog"),
+            new AssetSearchResult("SBIN.NS", "State Bank of India", "STOCKS", "fincz-india-catalog"),
+            new AssetSearchResult("BHARTIARTL.NS", "Bharti Airtel Ltd", "STOCKS", "fincz-india-catalog"),
+            new AssetSearchResult("ITC.NS", "ITC Ltd", "STOCKS", "fincz-india-catalog"),
+            new AssetSearchResult("LT.NS", "Larsen & Toubro Ltd", "STOCKS", "fincz-india-catalog"),
+            new AssetSearchResult("TATAMOTORS.NS", "Tata Motors Ltd", "STOCKS", "fincz-india-catalog"),
+            new AssetSearchResult("PPFCF", "Parag Parikh Flexi Cap Fund", "MUTUAL_FUNDS", "fincz-india-catalog"),
+            new AssetSearchResult("MIRAE_ELSS", "Mirae Asset ELSS Tax Saver Fund", "ELSS", "fincz-india-catalog"),
+            new AssetSearchResult("QUANT_SMALL", "Quant Small Cap Fund", "MUTUAL_FUNDS", "fincz-india-catalog"),
+            new AssetSearchResult("HDFC_MIDCAP", "HDFC Mid-Cap Opportunities Fund", "MUTUAL_FUNDS", "fincz-india-catalog"),
+            new AssetSearchResult("SBI_BLUECHIP", "SBI Bluechip Fund", "MUTUAL_FUNDS", "fincz-india-catalog"),
+            new AssetSearchResult("AXIS_ELSS", "Axis ELSS Tax Saver Fund", "ELSS", "fincz-india-catalog"),
+            new AssetSearchResult("NPS_TIER1", "NPS Tier-1 Equity + Corp", "NPS", "fincz-india-catalog"),
+            new AssetSearchResult("NIFTYBEES.NS", "Nippon India ETF Nifty 50 BeES", "ETF", "fincz-india-catalog"),
+            new AssetSearchResult("JUNIORBEES.NS", "Nippon India ETF Nifty Next 50 Junior BeES", "ETF", "fincz-india-catalog"),
+            new AssetSearchResult("BANKBEES.NS", "Nippon India ETF Bank BeES", "ETF", "fincz-india-catalog"),
+            new AssetSearchResult("GOLDBEES.NS", "Nippon India ETF Gold BeES", "ETF", "fincz-india-catalog"),
+            new AssetSearchResult("LIQUIDBEES.NS", "Nippon India ETF Liquid BeES", "ETF", "fincz-india-catalog"),
+            new AssetSearchResult("MON100.NS", "Motilal Oswal Nasdaq 100 ETF", "ETF", "fincz-india-catalog")
     );
 
     private final StockPriceRepository repository;
@@ -206,6 +235,51 @@ public class MarketDataService {
 
     public SyncStatusResponse getSyncStatus() {
         return new SyncStatusResponse(false, lastSyncedAt, lastStatus);
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<AssetSearchResult> searchAssets(String query) {
+        if (query == null || query.trim().length() < 3) {
+            return List.of();
+        }
+        String q = query.trim().toLowerCase(Locale.ROOT);
+        Map<String, AssetSearchResult> matches = new LinkedHashMap<>();
+
+        for (AssetSearchResult item : CURATED_ASSETS) {
+            if (item.symbol().toLowerCase(Locale.ROOT).contains(q)
+                    || item.name().toLowerCase(Locale.ROOT).contains(q)) {
+                matches.putIfAbsent(item.symbol().toUpperCase(Locale.ROOT), item);
+            }
+        }
+
+        if (matches.size() < 10) {
+            try {
+                List<Map<String, Object>> mfResults = restClient.get()
+                        .uri("https://api.mfapi.in/mf/search?q={q}", query.trim())
+                        .retrieve()
+                        .body(List.class);
+                if (mfResults != null) {
+                    for (Map<String, Object> entry : mfResults) {
+                        if (matches.size() >= 10) {
+                            break;
+                        }
+                        Object code = entry.get("schemeCode");
+                        Object schemeName = entry.get("schemeName");
+                        if (code != null && schemeName != null) {
+                            String sym = code.toString().trim();
+                            String label = schemeName.toString().trim();
+                            String type = label.toUpperCase(Locale.ROOT).contains("ELSS") ? "ELSS" : "MUTUAL_FUNDS";
+                            matches.putIfAbsent(sym, new AssetSearchResult(sym, label, type, "amfi-mfapi"));
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                log.debug("MFAPI search failed for '{}', using curated catalog only: {}", query, e.getMessage());
+            }
+        }
+
+        List<AssetSearchResult> list = List.copyOf(matches.values());
+        return list.size() > 10 ? list.subList(0, 10) : list;
     }
 
     private void saveOrUpdate(String symbol, BigDecimal price, BigDecimal changePct, String source) {

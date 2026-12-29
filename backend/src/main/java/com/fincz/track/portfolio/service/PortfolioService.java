@@ -59,6 +59,8 @@ public class PortfolioService {
         inv.setBuyPrice(req.buyPrice());
         inv.setCurrentPrice(livePrice != null ? livePrice : req.buyPrice());
         inv.setPurchaseDate(req.purchaseDate());
+        inv.setBroker(normalizeOptional(req.broker()));
+        inv.setNotes(normalizeOptional(req.notes()));
         return mapToResponse(repository.save(inv));
     }
 
@@ -92,6 +94,8 @@ public class PortfolioService {
             inv.setCurrentPrice(req.currentPrice());
         }
         inv.setPurchaseDate(req.purchaseDate());
+        inv.setBroker(normalizeOptional(req.broker()));
+        inv.setNotes(normalizeOptional(req.notes()));
         inv.setUpdatedAt(LocalDateTime.now());
         return mapToResponse(repository.save(inv));
     }
@@ -162,7 +166,9 @@ public class PortfolioService {
                         units,
                         buyPrice,
                         null,
-                        LocalDate.now().minusMonths(6)
+                        LocalDate.now().minusMonths(6),
+                        normalizeOptional(getCol(rec, "broker", "platform")),
+                        normalizeOptional(getCol(rec, "notes", "note", "tag"))
                 ));
                 count++;
             }
@@ -237,6 +243,10 @@ public class PortfolioService {
         return (val == null || val.isBlank()) ? fallback : val.replaceAll("[^0-9.]", "");
     }
 
+    private String normalizeOptional(String val) {
+        return (val == null || val.isBlank()) ? null : val.trim();
+    }
+
     private PortfolioResponse mapToResponse(Investment inv) {
         BigDecimal ti = inv.getTotalInvestment().setScale(2, RoundingMode.HALF_UP);
         BigDecimal cv = inv.getCurrentValue().setScale(2, RoundingMode.HALF_UP);
@@ -247,7 +257,7 @@ public class PortfolioService {
         return new PortfolioResponse(
                 inv.getId(), inv.getType(), inv.getName(), inv.getSymbol(),
                 inv.getUnits(), inv.getBuyPrice(), inv.getCurrentPrice(),
-                ti, cv, pnl, pct, inv.getPurchaseDate()
+                ti, cv, pnl, pct, inv.getPurchaseDate(), inv.getBroker(), inv.getNotes()
         );
     }
 }
