@@ -88,12 +88,15 @@ jobs:
           name: frontend-coverage-report
           path: frontend/coverage/
 
+      - name: Normalize Frontend LCOV paths for SonarCloud
+        run: sed -i 's|^SF:src/|SF:frontend/src/|' frontend/coverage/lcov.info
+
       - name: Authenticate with SonarCloud (Secretless OIDC)
         id: auth
-        uses: SonarSource/sonarqube-auth-action@v1.2
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
 
       - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@v7
+        uses: SonarSource/sonarqube-scan-action@c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2 # v7.2.1
         env:
           SONAR_TOKEN: ${{ env.SONAR_TOKEN }}
         with:

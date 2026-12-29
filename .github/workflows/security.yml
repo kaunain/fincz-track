@@ -8,16 +8,14 @@ on:
   schedule:
     - cron: "0 3 * * 1" # Weekly Monday 03:00 UTC
 
-permissions:
-  contents: read
-  security-events: write
-  actions: read
-
 jobs:
   # CodeQL SAST is handled by GitHub's built-in Default Setup (avoiding SARIF conflict with advanced config).
   trivy:
     name: Trivy Vulnerability & IaC Scan
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     env:
       TRIVY_SKIP_VERSION_CHECK: "true"
     steps:
@@ -25,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Trivy filesystem & IaC scan (SARIF)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: "fs"
           scan-ref: "."
@@ -42,7 +40,7 @@ jobs:
           sarif_file: "trivy-results.sarif"
 
       - name: Enforce CRITICAL/HIGH CVE & IaC gate
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: "fs"
           scan-ref: "."
@@ -54,6 +52,8 @@ jobs:
   gitleaks:
     name: Gitleaks Secret Scan
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -61,6 +61,6 @@ jobs:
           fetch-depth: 0
 
       - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
