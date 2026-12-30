@@ -22,7 +22,7 @@ export default function AuthPage() {
     try {
       await demoLogin();
       toast.success('Signed in to Live Demo portfolio');
-      navigate('/dashboard');
+      void navigate('/dashboard');
     } catch {
       toast.error('Demo login failed. Ensure backend is running.');
     } finally {
@@ -38,7 +38,7 @@ export default function AuthPage() {
         const { data } = await authAPI.verifyMfa(mfaTempToken, mfaCode);
         await loginWithToken(data.token);
         toast.success('2FA verified');
-        navigate('/dashboard');
+        void navigate('/dashboard');
         return;
       }
 
@@ -52,7 +52,7 @@ export default function AuthPage() {
         toast.info('Enter your 6-digit 2FA code');
       } else if (data.token) {
         await loginWithToken(data.token);
-        navigate('/dashboard');
+        void navigate('/dashboard');
       }
     } catch (err: unknown) {
       const msg =

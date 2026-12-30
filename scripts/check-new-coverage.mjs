@@ -4,10 +4,11 @@
  * Compares changed lines (working tree + commits ahead of base ref) against
  * frontend/coverage/lcov.info and backend/target/site/jacoco/jacoco.xml.
  */
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const GIT_BIN = ['/usr/bin/git', '/usr/local/bin/git'].find((p) => fs.existsSync(p)) ?? 'git';
 const MIN_COVERAGE = Number(process.env.SONAR_MIN_NEW_COVERAGE ?? 80);
 const BASE_REF = process.env.SONAR_BASE_REF || detectBaseRef();
 
@@ -15,10 +16,14 @@ function detectBaseRef() {
   const candidates = ['origin/main', 'main', 'HEAD~1'];
   for (const ref of candidates) {
     try {
-      const sha = execSync(`git rev-parse --verify ${ref}`, { stdio: ['ignore', 'pipe', 'ignore'] })
+      const sha = execFileSync(GIT_BIN, ['rev-parse', '--verify', ref], {
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
         .toString()
         .trim();
-      const head = execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      const head = execFileSync(GIT_BIN, ['rev-parse', 'HEAD'], {
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
         .toString()
         .trim();
       if (sha && sha !== head) return ref;
@@ -32,7 +37,7 @@ function detectBaseRef() {
 function getChangedLines(diffTarget) {
   let diff = '';
   try {
-    diff = execSync(`git diff --unified=0 ${diffTarget}`, {
+    diff = execFileSync(GIT_BIN, ['diff', '--unified=0', diffTarget], {
       maxBuffer: 20 * 1024 * 1024,
       stdio: ['ignore', 'pipe', 'ignore'],
     }).toString();

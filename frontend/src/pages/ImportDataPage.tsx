@@ -40,7 +40,7 @@ export default function ImportDataPage() {
         }))
       );
       toast.success(`Imported ${parsed.rows.length} holdings`);
-      navigate('/dashboard');
+      void navigate('/dashboard');
     } catch {
       toast.error('Bulk import failed');
     } finally {
@@ -56,7 +56,8 @@ export default function ImportDataPage() {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Smart AI CSV Import</h1>
         </div>
         <p className="mt-1 text-sm text-slate-500">
-          Upload any broker CSV (Zerodha, Groww, Robinhood, or custom). Headers like Ticker/Symbol, Qty/Units, and Avg Price are auto-mapped and categorized.
+          Upload any broker CSV (Zerodha, Groww, Robinhood, or custom). Headers like Ticker/Symbol,
+          Qty/Units, and Avg Price are auto-mapped and categorized.
         </p>
 
         <label className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-center transition hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800/40">
@@ -112,7 +113,9 @@ export default function ImportDataPage() {
                     <td className="py-2 pr-4">{r.type}</td>
                     <td className="py-2 pr-4 text-right">{r.units}</td>
                     <td className="py-2 pr-4 text-right">₹{r.buyPrice}</td>
-                    <td className="py-2 text-right text-emerald-600">{Math.round(r.confidence * 100)}%</td>
+                    <td className="py-2 text-right text-emerald-600">
+                      {Math.round(r.confidence * 100)}%
+                    </td>
                   </tr>
                 ))}
               </tbody>

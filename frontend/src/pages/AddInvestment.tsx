@@ -148,7 +148,7 @@ export default function AddInvestment() {
         notes: notes.trim() || undefined,
       });
       toast.success('Investment added to portfolio');
-      navigate('/dashboard');
+      void navigate('/dashboard');
     } catch {
       toast.error('Failed to add investment');
     } finally {
@@ -190,7 +190,7 @@ export default function AddInvestment() {
       }));
       const { data } = await portfolioAPI.bulkAdd(payload);
       toast.success(`Imported ${data.imported} holdings`);
-      navigate('/dashboard');
+      void navigate('/dashboard');
     } catch {
       toast.error('Bulk CSV import failed');
     } finally {
