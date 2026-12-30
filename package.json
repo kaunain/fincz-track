@@ -4,7 +4,9 @@
   "description": "Root workspace tooling for Husky git hooks and lint-staged",
   "scripts": {
     "prepare": "husky",
-    "lint:secrets": "node scripts/check-secrets.mjs --all"
+    "lint:secrets": "node scripts/check-secrets.mjs --all",
+    "sonar:local": "bash scripts/sonar-local.sh",
+    "sonar:server": "bash scripts/sonar-local.sh --server"
   },
   "devDependencies": {
     "husky": "^9.1.7",

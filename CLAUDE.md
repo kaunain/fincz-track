@@ -13,6 +13,7 @@ This repository follows **AI-DLC (AI-Driven Development Lifecycle)**. Read `docs
 - **Run locally (no Docker DB needed, uses H2 or local Postgres):** `./start.sh`
 - **Backend tests:** `cd backend && ./mvnw test` (or `mvn test`)
 - **Frontend typecheck & build:** `cd frontend && npm run typecheck && npm run build`
+- **Local Sonar Quality Gate (before push):** `npm run sonar:local` (or `npm run sonar:server` for local SonarQube Docker UI)
 
 ## Engineering Rules
 1. Keep module boundaries strict (`user`, `portfolio`, `market`, `ai`, `notification` should communicate via service interfaces/DTOs, not cross-module repository access).

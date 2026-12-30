@@ -21,9 +21,12 @@
 - **Local Docker Security Target:** `Makefile` target (`make security-scan`) to run Trivy filesystem/config scans locally via Docker.
 
 ### 1.2 Code Quality & Static Analysis (Hybrid SonarCloud + Local)
-- **SonarCloud:**
-  - Root `sonar-project.properties` defining project metadata, backend (`backend/src/main/java`), frontend (`frontend/src`), test directories, and JaCoCo/LCOV coverage report paths.
-  - Conditional CI job in `.github/workflows/ci.yml` that runs automatically when `secrets.SONAR_TOKEN` is configured, without failing builds when `SONAR_TOKEN` is not yet set.
+- **SonarCloud & Local Sonar Quality Gate:**
+  - Root `sonar-project.properties` defines project key (`kaunain_fincz-track`), Java 27 (`sonar.java.source=27`), `sonar.java.libraries=backend/target/dependency/*.jar`, JaCoCo/LCOV coverage report paths, and test exclusions.
+  - CI job in `.github/workflows/ci.yml` runs secretless OIDC SonarCloud analysis on `main`.
+  - **Local Pre-Push Sonar Gate (`scripts/sonar-local.sh` + `scripts/check-new-coverage.mjs`):**
+    - `npm run sonar:local` (also `make sonar-local`) runs secret scan, frontend `lint`/`typecheck`/`test:coverage`, backend `spotless:check`/`checkstyle:check`/`test`, and enforces **>= 80% New-Code Coverage** against `origin/main` before pushing.
+    - `npm run sonar:server` (also `make sonar-server`) starts a local `sonarqube:community` container via `docker-compose.sonar.yml` (`http://localhost:9000`) and runs `sonarsource/sonar-scanner-cli` when `SONAR_LOCAL_TOKEN` is provided.
 - **Backend Static Analysis & Formatting (`backend/pom.xml`):**
   - **Spotless (`spotless-maven-plugin`):** Enforces consistent Java formatting (`spotless:check` in CI/hooks, `spotless:apply` to auto-format).
   - **Checkstyle (`maven-checkstyle-plugin`):** Enforces clean Java conventions (unused imports, whitespace, braces, switch defaults, complexity guards) with `backend/checkstyle.xml`.

@@ -8,10 +8,10 @@ else
 fi
 
 if printf '%s\n' "$CHANGED_FILES" | grep -q '^frontend/'; then
-  echo "[pre-push] Frontend changes detected — running lint, typecheck, and tests..."
+  echo "[pre-push] Frontend changes detected — running lint, typecheck, and coverage tests..."
   npm --prefix frontend run lint
   npm --prefix frontend run typecheck
-  npm --prefix frontend run test
+  npm --prefix frontend run test:coverage
 else
   echo "[pre-push] No frontend changes — skipping frontend checks."
 fi
@@ -27,4 +27,9 @@ if printf '%s\n' "$CHANGED_FILES" | grep -q '^backend/'; then
   )
 else
   echo "[pre-push] No backend changes — skipping backend checks."
+fi
+
+if printf '%s\n' "$CHANGED_FILES" | grep -qE '^(frontend|backend)/'; then
+  echo "[pre-push] Checking Sonar New-Code Coverage Gate (>= 80%)..."
+  node scripts/check-new-coverage.mjs
 fi

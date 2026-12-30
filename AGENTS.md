@@ -9,7 +9,8 @@
 - **Docs & DevOps Agent:** Maintains `docs/aidlc/`, `.github/workflows/ci.yml`, `docker-compose.yml`, `render.yaml`, `vercel.json`, and `README.md`.
 
 ## Verification Checklist Before Completing Any Task
-1. `cd backend && mvn test` passes (or Docker backend build passes).
-2. `cd frontend && npm run typecheck && npm run build` passes with zero errors.
-3. No unused/legacy files, hardcoded secrets, or broken relative imports remain.
-4. All new features work in **1-click Demo Mode** (`demo@fincz.com`) without requiring external API keys.
+1. `cd backend && ./mvnw spotless:check checkstyle:check test` passes (or Docker backend build passes).
+2. `cd frontend && npm run lint && npm run typecheck && npm run test:coverage && npm run build` passes with zero errors.
+3. `npm run sonar:local` passes (`>= 80%` new-code coverage gate via `scripts/check-new-coverage.mjs`) before pushing.
+4. No unused/legacy files, hardcoded secrets, or broken relative imports remain.
+5. All new features work in **1-click Demo Mode** (`demo@fincz.com`) without requiring external API keys.

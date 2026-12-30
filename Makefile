@@ -1,4 +1,4 @@
-.PHONY: up down logs test lint security-scan build dev
+.PHONY: up down logs test lint security-scan sonar-local sonar-server build dev
 
 up:
 	docker compose up --build
@@ -23,6 +23,12 @@ test:
 security-scan:
 	node scripts/check-secrets.mjs --all
 	docker run --rm -v "$(PWD):/workspace" aquasec/trivy:latest fs --scanners vuln,misconfig --severity CRITICAL,HIGH /workspace
+
+sonar-local:
+	npm run sonar:local
+
+sonar-server:
+	npm run sonar:server
 
 build:
 	docker compose build

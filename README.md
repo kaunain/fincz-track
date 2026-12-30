@@ -77,3 +77,17 @@ See the step-by-step **[Free-Tier Deployment Guide](docs/DEPLOYMENT.md)** for fu
 - **Frontend:** Deploy `frontend/` to **Cloudflare Pages** (`frontend/public/_redirects` included for SPA routing) or **GitHub Pages**, setting `VITE_API_BASE_URL` to your backend `/api` URL.
 - **Backend + DB:** Deploy `backend/Dockerfile` to **Render** (`render.yaml` included), **Koyeb**, or **Fly.io** + free **Neon / Supabase PostgreSQL**.
 - **Public Sandbox Protection:** Built-in **24-hour automated data reset** (`FINCZ_DEMO_AUTO_RESET=true`) and a persistent **Public Sandbox / No-PII warning banner** in the UI.
+
+---
+
+## Local Quality Gate & SonarQube Check
+
+Run the same checks locally before `git push` (also enforced automatically by `.husky/pre-push`):
+
+```bash
+# Fast local Sonar Quality Gate (secrets + lint + typecheck + tests + >=80% new-code coverage)
+npm run sonar:local
+
+# Optional: full local SonarQube Community Edition UI + scanner via Docker (http://localhost:9000)
+npm run sonar:server
+```
