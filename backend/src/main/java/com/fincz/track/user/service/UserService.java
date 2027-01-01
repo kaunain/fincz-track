@@ -36,6 +36,7 @@ public class UserService {
     public UserResponse updateProfile(String email, UserUpdateRequest req) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        assertNotDemoAccount(user);
         if (req.firstName() != null) user.setFirstName(req.firstName());
         if (req.lastName() != null) user.setLastName(req.lastName());
         if (req.phone() != null) user.setPhone(req.phone());
@@ -63,14 +64,40 @@ public class UserService {
         }
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        assertNotDemoAccount(user);
         try {
-            String base64 = Base64.getEncoder().encodeToString(file.getBytes());
-            user.setAvatarUrl("data:" + mime + ";base64," + base64);
+            byte[] bytes = file.getBytes();
+            if (!hasValidImageMagicBytes(bytes, mime.toLowerCase())) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Avatar file content does not match declared image type");
+            }
+            String base64 = Base64.getEncoder().encodeToString(bytes);
+            user.setAvatarUrl("data:" + mime.toLowerCase() + ";base64," + base64);
             user.setUpdatedAt(LocalDateTime.now());
             return toResponse(userRepository.save(user));
         } catch (IOException e) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Failed to process avatar upload");
         }
+    }
+
+    private void assertNotDemoAccount(User user) {
+        if ("ROLE_DEMO".equalsIgnoreCase(user.getRole()) || AuthService.DEMO_EMAIL.equalsIgnoreCase(user.getEmail())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Demo sandbox accounts cannot modify profile or avatar");
+        }
+    }
+
+    private boolean hasValidImageMagicBytes(byte[] bytes, String mime) {
+        if (bytes == null || bytes.length < 12) {
+            return false;
+        }
+        return switch (mime) {
+            case "image/png" -> bytes[0] == (byte) 0x89 && bytes[1] == 0x50
+                    && bytes[2] == 0x4E && bytes[3] == 0x47;
+            case "image/jpeg" -> (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8
+                    && (bytes[2] & 0xFF) == 0xFF;
+            case "image/webp" -> bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+                    && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
+            default -> false;
+        };
     }
 
     private UserResponse toResponse(User u) {

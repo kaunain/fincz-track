@@ -5,12 +5,14 @@ import com.fincz.track.portfolio.dto.PortfolioDtos.AnalyticsResponse;
 import com.fincz.track.portfolio.dto.PortfolioDtos.NetWorthResponse;
 import com.fincz.track.portfolio.service.FinancialAnalyticsService;
 import com.fincz.track.portfolio.service.PortfolioService;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,7 +30,10 @@ public class AiCopilotService {
     private final PortfolioService portfolioService;
     private final AiGuardrailService guardrailService;
     private final RestClient restClient = RestClient.create();
-    private final Map<String, AiCopilotResponse> cache = new ConcurrentHashMap<>();
+    private final Cache<String, AiCopilotResponse> cache = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofMinutes(30))
+            .maximumSize(1_000)
+            .build();
 
     @Value("${fincz.ai.api-key:}")
     private String apiKey;
@@ -66,7 +71,7 @@ public class AiCopilotService {
         int estTokens = Math.max(1, (compactContext.length() + sanitized.length() + 3) / 4);
 
         String cacheKey = userEmail + "|" + compactContext.hashCode() + "|" + sanitized.toLowerCase(Locale.ROOT);
-        AiCopilotResponse cached = cache.get(cacheKey);
+        AiCopilotResponse cached = cache.getIfPresent(cacheKey);
         if (cached != null) {
             return new AiCopilotResponse(cached.summary(), cached.recommendations(), "cached", 0, false);
         }

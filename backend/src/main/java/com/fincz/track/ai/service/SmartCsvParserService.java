@@ -21,6 +21,8 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class SmartCsvParserService {
 
+    private static final int MAX_CSV_ROWS = 1_000;
+
     public SmartCsvParseResponse parse(MultipartFile file) {
         List<ParsedInvestmentRow> rows = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
@@ -32,6 +34,10 @@ public class SmartCsvParserService {
             headers = new ArrayList<>(parser.getHeaderNames());
             int lineNum = 1;
             for (CSVRecord rec : parser) {
+                if (rows.size() >= MAX_CSV_ROWS) {
+                    warnings.add("Stopped after " + MAX_CSV_ROWS + " rows (maximum limit reached)");
+                    break;
+                }
                 lineNum++;
                 String symbol = findValue(rec, "symbol", "ticker", "tradingsymbol", "scrip", "code");
                 String name = findValue(rec, "name", "instrument", "company", "fund_name", "stock");

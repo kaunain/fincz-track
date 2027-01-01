@@ -77,8 +77,10 @@ public class AuthController {
 
     @PostMapping("/mfa/disable")
     @PreAuthorize("!hasRole('DEMO')")
-    public ResponseEntity<Map<String, String>> disableMfa(@AuthenticationPrincipal String email) {
-        authService.disableMfa(email);
+    public ResponseEntity<Map<String, String>> disableMfa(
+            @AuthenticationPrincipal String email,
+            @RequestBody(required = false) DisableMfaRequest req) {
+        authService.disableMfa(email, req);
         return ResponseEntity.ok(Map.of("message", "MFA disabled"));
     }
 

@@ -151,12 +151,12 @@ public class AuthService {
         User user = findUser(email);
         assertNotDemoAccount(user);
         String secret = secretGenerator.generate();
-        List<String> codes = generateRecoveryCodes();
+        List<String> rawCodes = generateRecoveryCodes();
         user.setMfaSecret(secret);
-        user.setRecoveryCodes(codes);
+        user.setRecoveryCodes(hashRecoveryCodes(rawCodes));
         userRepository.save(user);
         String uri = String.format("otpauth://totp/Fincz-Track:%s?secret=%s&issuer=Fincz-Track", email, secret);
-        return new MfaSetupResponse(secret, uri, codes);
+        return new MfaSetupResponse(secret, uri, rawCodes);
     }
 
     @Transactional
@@ -172,9 +172,21 @@ public class AuthService {
     }
 
     @Transactional
-    public void disableMfa(String email) {
+    public void disableMfa(String email, DisableMfaRequest req) {
         User user = findUser(email);
         assertNotDemoAccount(user);
+        boolean validPassword = req != null
+                && req.password() != null
+                && !req.password().isBlank()
+                && passwordEncoder.matches(req.password(), user.getPassword());
+        boolean validTotp = req != null
+                && req.code() != null
+                && !req.code().isBlank()
+                && user.getMfaSecret() != null
+                && codeVerifier.isValidCode(user.getMfaSecret(), req.code().trim());
+        if (!validPassword && !validTotp) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Current password or valid 2FA code is required to disable MFA");
+        }
         user.setMfaEnabled(false);
         user.setMfaSecret(null);
         user.getRecoveryCodes().clear();
@@ -190,15 +202,33 @@ public class AuthService {
         String email = jwtService.extractEmail(req.tempToken());
         User user = findUser(email);
 
-        boolean validTotp = user.getMfaSecret() != null && codeVerifier.isValidCode(user.getMfaSecret(), req.code());
-        boolean validRecovery = user.getRecoveryCodes().remove(req.code());
+        if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(LocalDateTime.now())) {
+            auditService.record(email, "MFA_LOCKED", "Blocked MFA attempt on locked account");
+            throw new ApiException(HttpStatus.LOCKED, "Account temporarily locked due to failed attempts. Try again later.");
+        }
+
+        String submittedCode = req.code() != null ? req.code().trim() : "";
+        boolean validTotp = user.getMfaSecret() != null && codeVerifier.isValidCode(user.getMfaSecret(), submittedCode);
+        boolean validRecovery = !validTotp && consumeRecoveryCode(user, submittedCode);
         if (!validTotp && !validRecovery) {
+            int attempts = user.getFailedLoginAttempts() + 1;
+            user.setFailedLoginAttempts(attempts);
+            if (attempts >= MAX_FAILED_ATTEMPTS) {
+                user.setLockedUntil(LocalDateTime.now().plusMinutes(LOCKOUT_MINUTES));
+                auditService.record(email, "ACCOUNT_LOCKED", "Account locked for 15 minutes after 5 failed MFA attempts");
+            } else {
+                auditService.record(email, "MFA_FAILED", "Failed MFA attempt " + attempts + " of " + MAX_FAILED_ATTEMPTS);
+            }
+            userRepository.save(user);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid 2FA or recovery code");
         }
-        if (validRecovery) {
+        if (validRecovery || user.getFailedLoginAttempts() > 0 || user.getLockedUntil() != null) {
+            user.setFailedLoginAttempts(0);
+            user.setLockedUntil(null);
             userRepository.save(user);
         }
         String token = jwtService.generateToken(user.getEmail(), user.getRole());
+        auditService.record(email, "LOGIN_SUCCESS", "Authenticated via TOTP 2FA");
         return new MfaVerifyResponse(token, user.getEmail(), UUID.randomUUID().toString());
     }
 
@@ -210,10 +240,32 @@ public class AuthService {
     public List<String> regenerateRecoveryCodes(String email) {
         User user = findUser(email);
         assertNotDemoAccount(user);
-        List<String> codes = generateRecoveryCodes();
-        user.setRecoveryCodes(codes);
+        List<String> rawCodes = generateRecoveryCodes();
+        user.setRecoveryCodes(hashRecoveryCodes(rawCodes));
         userRepository.save(user);
-        return codes;
+        return rawCodes;
+    }
+
+    private List<String> hashRecoveryCodes(List<String> rawCodes) {
+        return new ArrayList<>(rawCodes.stream().map(passwordEncoder::encode).toList());
+    }
+
+    private boolean consumeRecoveryCode(User user, String submittedCode) {
+        if (submittedCode.isEmpty() || user.getRecoveryCodes() == null) {
+            return false;
+        }
+        var iterator = user.getRecoveryCodes().iterator();
+        while (iterator.hasNext()) {
+            String stored = iterator.next();
+            boolean matched = stored.startsWith("$2")
+                    ? passwordEncoder.matches(submittedCode, stored)
+                    : stored.equals(submittedCode);
+            if (matched) {
+                iterator.remove();
+                return true;
+            }
+        }
+        return false;
     }
 
     private void assertNotDemoAccount(User user) {

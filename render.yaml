@@ -17,11 +17,13 @@ services:
         sync: false
       - key: SPRING_DATASOURCE_DRIVER
         value: org.postgresql.Driver
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
       - key: FINCZ_JWT_SECRET
         generateValue: true
       - key: FINCZ_AI_API_KEY
         sync: false
       - key: FINCZ_DEMO_AUTO_RESET
-        value: true
+        value: false
       - key: FINCZ_CORS_ORIGINS
-        value: https://*.pages.dev,https://*.github.io,https://*.vercel.app,http://localhost:5173
+        value: https://track.fincz.com,https://*.fincz.com

@@ -1,5 +1,6 @@
 package com.fincz.track.portfolio.controller;
 
+import com.fincz.track.common.exception.ApiException;
 import com.fincz.track.portfolio.dto.PortfolioDtos.*;
 import com.fincz.track.portfolio.service.FinancialAnalyticsService;
 import com.fincz.track.portfolio.service.PortfolioService;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -85,6 +87,9 @@ public class PortfolioController {
     public ResponseEntity<Map<String, Integer>> bulkAdd(
             @AuthenticationPrincipal String email,
             @Valid @RequestBody List<AddInvestmentRequest> requests) {
+        if (requests.size() > 500) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Maximum 500 investments per bulk request");
+        }
         int count = portfolioService.bulkAdd(email, requests);
         return ResponseEntity.ok(Map.of("imported", count));
     }
@@ -118,6 +123,12 @@ public class PortfolioController {
             @AuthenticationPrincipal String email,
             @RequestParam(defaultValue = "10") int years,
             @RequestParam(defaultValue = "10000") BigDecimal monthly) {
+        if (years < 1 || years > 60) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Years must be between 1 and 60");
+        }
+        if (monthly == null || monthly.compareTo(BigDecimal.ZERO) < 0 || monthly.compareTo(new BigDecimal("100000000")) > 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Monthly contribution must be between 0 and 100000000");
+        }
         return ResponseEntity.ok(analyticsService.projectFutureValue(email, years, monthly));
     }
 

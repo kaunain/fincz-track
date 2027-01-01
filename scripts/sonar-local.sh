@@ -23,7 +23,7 @@ echo "==> [3/4] Backend Spotless, Checkstyle, Tests & JaCoCo"
   if [[ -z "${JAVA_HOME:-}" && -d "$HOME/pack/jdk-27" ]]; then
     export JAVA_HOME="$HOME/pack/jdk-27"
   fi
-  ./mvnw spotless:check checkstyle:check test dependency:copy-dependencies -DoutputDirectory=target/dependency
+  ./mvnw spotless:check checkstyle:check test jacoco:report dependency:copy-dependencies -DoutputDirectory=target/dependency
 )
 
 echo "==> [4/4] Local Sonar New-Code Coverage Gate (>= 80%)"

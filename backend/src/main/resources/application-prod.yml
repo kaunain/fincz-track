@@ -1,0 +1,13 @@
+springdoc:
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+
+fincz:
+  cors:
+    allowed-origins: ${FINCZ_CORS_ORIGINS:https://track.fincz.com,https://*.fincz.com}
+  jwt:
+    secret: ${FINCZ_JWT_SECRET:}
+  demo:
+    auto-reset-enabled: ${FINCZ_DEMO_AUTO_RESET:false}

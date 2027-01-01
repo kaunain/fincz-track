@@ -41,7 +41,7 @@ describe('API client modules', () => {
     await authAPI.demoLogin();
     await authAPI.setupMfa();
     await authAPI.enableMfa('123456');
-    await authAPI.disableMfa();
+    await authAPI.disableMfa({ code: '123456' });
     await authAPI.verifyMfa('tmp', '123456');
     await authAPI.changePassword('old', 'new');
     await authAPI.logout();

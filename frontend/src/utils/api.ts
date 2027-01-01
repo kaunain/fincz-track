@@ -61,7 +61,8 @@ export const authAPI = {
       '/auth/mfa/setup'
     ),
   enableMfa: (code: string) => apiClient.post('/auth/mfa/enable', { code }),
-  disableMfa: () => apiClient.post('/auth/mfa/disable'),
+  disableMfa: (payload: { password?: string; code?: string }) =>
+    apiClient.post('/auth/mfa/disable', payload),
   verifyMfa: (tempToken: string, code: string) =>
     apiClient.post<{ token: string; email: string; deviceToken: string }>('/auth/mfa/verify', {
       tempToken,

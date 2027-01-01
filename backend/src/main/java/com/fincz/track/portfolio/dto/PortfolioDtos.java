@@ -12,9 +12,9 @@ public final class PortfolioDtos {
     private PortfolioDtos() {}
 
     public record AddInvestmentRequest(
-            @NotBlank String type,
-            @NotBlank String name,
-            @NotBlank String symbol,
+            @NotBlank @Size(max = 30) String type,
+            @NotBlank @Size(max = 150) String name,
+            @NotBlank @Size(max = 30) String symbol,
             @NotNull @DecimalMin("0.0001") BigDecimal units,
             @NotNull @DecimalMin("0.01") BigDecimal buyPrice,
             BigDecimal currentPrice,

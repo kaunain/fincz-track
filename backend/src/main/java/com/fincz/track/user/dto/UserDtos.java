@@ -1,6 +1,8 @@
 package com.fincz.track.user.dto;
 
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -42,6 +44,11 @@ public final class UserDtos {
 
     public record MfaRequest(@NotBlank String code) {}
 
+    public record DisableMfaRequest(
+            String password,
+            String code
+    ) {}
+
     public record MfaVerifyRequest(
             @NotBlank String tempToken,
             @NotBlank String code
@@ -79,14 +86,14 @@ public final class UserDtos {
     ) {}
 
     public record UserUpdateRequest(
-            String firstName,
-            String lastName,
-            String phone,
-            Integer age,
-            String occupation,
-            String financialGoals,
-            String address,
-            String city,
-            String currency
+            @Size(max = 60) String firstName,
+            @Size(max = 60) String lastName,
+            @Size(max = 25) String phone,
+            @Min(13) @Max(120) Integer age,
+            @Size(max = 100) String occupation,
+            @Size(max = 500) String financialGoals,
+            @Size(max = 200) String address,
+            @Size(max = 80) String city,
+            @Size(min = 3, max = 10) String currency
     ) {}
 }

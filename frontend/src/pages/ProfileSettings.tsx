@@ -27,6 +27,8 @@ export default function ProfileSettings() {
 
   const [mfaSetup, setMfaSetup] = useState<{ secret: string; qrCodeUri: string } | null>(null);
   const [totpCode, setTotpCode] = useState('');
+  const [showDisableMfa, setShowDisableMfa] = useState(false);
+  const [disableMfaSecret, setDisableMfaSecret] = useState('');
   const [auditLogs, setAuditLogs] = useState<SecurityAuditLogEntry[]>([]);
 
   useEffect(() => {
@@ -83,8 +85,16 @@ export default function ProfileSettings() {
   };
 
   const disableMfa = async () => {
+    const trimmed = disableMfaSecret.trim();
+    if (!trimmed) {
+      toast.error('Enter your current password or 6-digit 2FA code to disable 2FA');
+      return;
+    }
+    const payload = /^\d{6}$/.test(trimmed) ? { code: trimmed } : { password: trimmed };
     try {
-      await authAPI.disableMfa();
+      await authAPI.disableMfa(payload);
+      setShowDisableMfa(false);
+      setDisableMfaSecret('');
       await refreshUser();
       toast.success('2FA disabled');
     } catch (err: unknown) {
@@ -248,7 +258,7 @@ export default function ProfileSettings() {
           </div>
           {user?.mfaEnabled ? (
             <button
-              onClick={() => void disableMfa()}
+              onClick={() => setShowDisableMfa((prev) => !prev)}
               disabled={isDemo}
               className="rounded-xl border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -264,6 +274,25 @@ export default function ProfileSettings() {
             </button>
           )}
         </div>
+
+        {showDisableMfa && user?.mfaEnabled && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <input
+              type="password"
+              value={disableMfaSecret}
+              onChange={(e) => setDisableMfaSecret(e.target.value)}
+              placeholder="Current password or 6-digit 2FA code"
+              className="min-w-60 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <button
+              type="button"
+              onClick={() => void disableMfa()}
+              className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
+            >
+              Confirm Disable
+            </button>
+          </div>
+        )}
 
         {mfaSetup && (
           <div className="mt-4 flex flex-col items-start gap-4 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row">
