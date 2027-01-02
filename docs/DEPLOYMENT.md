@@ -23,14 +23,18 @@ The backend ships with a production multi-stage [`backend/Dockerfile`](../backen
 
 ### Option A: Render (Recommended — `render.yaml` included)
 1. Push your fork/repo to GitHub.
-2. In **Render Dashboard**, click **New → Blueprint** (or **New → Web Service**).
-3. Point to the repository root (`render.yaml` is auto-detected) or configure manually:
-   - **Runtime:** `Docker`
-   - **Dockerfile Path:** `./backend/Dockerfile`
-   - **Docker Context:** `./backend`
-   - **Health Check Path:** `/api/actuator/health`
-   - **Plan:** `Free`
-4. Set the required environment variables (table below) and deploy.
+2. In **Render Dashboard**, choose one of:
+   - **New → Blueprint (Recommended):** Connect the repo root; [`render.yaml`](../render.yaml) is auto-detected with `dockerContext: ./backend`, `SPRING_PROFILES_ACTIVE=prod`, and `SWAGGER_ENABLED=true`.
+   - **New → Web Service (Manual):**
+     - **Runtime:** `Docker`
+     - **Root Directory:** `backend` (or set **Docker Build Context Directory** to `backend` — otherwise Docker fails with `"/pom.xml": not found`)
+     - **Dockerfile Path:** `Dockerfile` (when Root Directory is `backend`) or `./backend/Dockerfile` (when only Docker Context is `backend`)
+     - **Health Check Path:** `/api/actuator/health`
+     - **Plan:** `Free`
+3. Set the required environment variables (table below) and deploy.
+4. *(Optional)* Verify after deploy:
+   - Health: `https://<your-service>.onrender.com/api/actuator/health` → `{"status":"UP"}`
+   - Swagger UI (when `SWAGGER_ENABLED=true`): `https://<your-service>.onrender.com/api/swagger-ui/index.html`
 
 ### Option B: Koyeb (Free Docker Tier, No Credit Card for Starter)
 1. In **Koyeb**, click **Create App → GitHub**.
@@ -49,14 +53,17 @@ fly deploy
 
 | Variable | Required | Example / Default | Notes |
 | :--- | :--- | :--- | :--- |
-| `PORT` | Yes | `8080` | HTTP port |
-| `SPRING_DATASOURCE_URL` | Yes | `jdbc:postgresql://...` | From Neon / Supabase |
-| `SPRING_DATASOURCE_USERNAME` | Yes | `neondb_owner` | DB user |
-| `SPRING_DATASOURCE_PASSWORD` | Yes | `***` | DB password |
-| `SPRING_DATASOURCE_DRIVER` | Yes | `org.postgresql.Driver` | PostgreSQL driver |
-| `FINCZ_JWT_SECRET` | Yes | 32+ char random string | JWT signing key |
-| `FINCZ_CORS_ORIGINS` | Yes | `https://fincz-track.pages.dev,https://yourusername.github.io` | Comma-separated frontend origins |
-| `FINCZ_DEMO_AUTO_RESET` | No | `true` | Resets all data & re-seeds `demo@fincz.com` every 24h at midnight (`0 0 0 * * *`). Set `false` for private self-hosting |
+| `PORT` | Yes | `8080` | HTTP port (Render sets `10000` automatically) |
+| `SPRING_PROFILES_ACTIVE` | Yes (`prod`) | `prod` | Activates `application-prod.yml` (fail-fast JWT, safe CORS, `auto-reset=false`) |
+| `SPRING_DATASOURCE_URL` | Yes (`prod`) | `jdbc:postgresql://...` | From Neon / Supabase (falls back to in-memory H2 if unset) |
+| `SPRING_DATASOURCE_USERNAME` | Yes (`prod`) | `neondb_owner` | DB user |
+| `SPRING_DATASOURCE_PASSWORD` | Yes (`prod`) | `***` | DB password |
+| `SPRING_DATASOURCE_DRIVER` | Yes (`prod`) | `org.postgresql.Driver` | PostgreSQL driver |
+| `FINCZ_JWT_SECRET` | Yes (`prod`) | 32+ char random string | Required in `prod` (`>= 32` bytes; startup fails fast if shorter/empty) |
+| `FINCZ_CORS_ORIGINS` | Yes | `https://track.fincz.com,https://*.fincz.com` | Explicit comma-separated frontend origins (avoid broad `*.pages.dev` wildcards in `prod`) |
+| `SWAGGER_ENABLED` | No | `false` (`true` in `render.yaml`) | Controls `/api/swagger-ui/index.html` & `/api/v3/api-docs` in `prod` |
+| `FORWARD_HEADERS_STRATEGY` | No | `framework` | Resolves trusted proxy `X-Forwarded-*` headers for `RateLimitFilter` |
+| `FINCZ_DEMO_AUTO_RESET` | No | `false` (`prod`) / `true` (`dev`) | Resets all data & re-seeds `demo@fincz.com` at midnight (`0 0 0 * * *`). Keep `false` for real users |
 | `FINCZ_AI_API_KEY` | No | `gsk_...` | Optional Groq / Gemini / OpenAI key (falls back to deterministic AI if empty) |
 | `FINCZ_FINNHUB_API_KEY` | No | `...` | Optional live market quotes (falls back to cached reference prices if empty) |
 
@@ -91,6 +98,6 @@ fly deploy
 ---
 
 ## 4. Public Sandbox Abuse & Privacy Safeguards
-- **Automated 24-Hour Reset:** With `FINCZ_DEMO_AUTO_RESET=true` (enabled by default), the backend runs a scheduled job every day at `00:00` (`0 0 0 * * *`) to wipe all user-submitted rows (`notifications`, `investments`, `users`) and restore the clean `demo@fincz.com` dataset.
+- **Automated 24-Hour Reset:** In `prod` (`application-prod.yml`), `FINCZ_DEMO_AUTO_RESET` defaults to `false` so real user accounts are never wiped. Set `FINCZ_DEMO_AUTO_RESET=true` only for public ephemeral sandboxes to reset tables (`notifications`, `investments`, `users`) and restore `demo@fincz.com` daily at `00:00` (`0 0 0 * * *`).
 - **Public PII Warning Banner:** The frontend displays a persistent top warning banner advising visitors not to enter real financial credentials, passwords, or sensitive PII.
 - **AI Privacy Guardrails:** The `ai` module redacts emails/PII and blocks prompt-injection patterns before calling any external LLM.

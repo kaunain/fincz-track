@@ -124,3 +124,4 @@ pids
 
 #Local Files
 out/
+.neon
