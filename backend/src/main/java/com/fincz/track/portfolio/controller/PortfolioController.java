@@ -87,8 +87,8 @@ public class PortfolioController {
     public ResponseEntity<Map<String, Integer>> bulkAdd(
             @AuthenticationPrincipal String email,
             @Valid @RequestBody List<AddInvestmentRequest> requests) {
-        if (requests.size() > 500) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Maximum 500 investments per bulk request");
+        if (requests.size() > 10) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Maximum 10 investments per bulk request");
         }
         int count = portfolioService.bulkAdd(email, requests);
         return ResponseEntity.ok(Map.of("imported", count));

@@ -70,7 +70,7 @@ class AiCopilotServiceTest {
     @Test
     void smartCsvParserCapsRowsAtMaximumLimit() {
         StringBuilder csv = new StringBuilder("symbol,name,type,units,buyPrice\n");
-        for (int i = 0; i < 1005; i++) {
+        for (int i = 0; i < 105; i++) {
             csv.append("TCS.NS,Tata Consultancy Services,STOCKS,1,3500\n");
         }
         SmartCsvParserService parser = new SmartCsvParserService();
@@ -78,7 +78,7 @@ class AiCopilotServiceTest {
                 "file", "holdings.csv", "text/csv", csv.toString().getBytes(StandardCharsets.UTF_8));
 
         var parsed = parser.parse(file);
-        assertThat(parsed.rows()).hasSize(1000);
-        assertThat(parsed.warnings()).anyMatch(w -> w.contains("1000"));
+        assertThat(parsed.rows()).hasSize(100);
+        assertThat(parsed.warnings()).anyMatch(w -> w.contains("100"));
     }
 }

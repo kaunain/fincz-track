@@ -21,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class SmartCsvParserService {
 
-    private static final int MAX_CSV_ROWS = 1_000;
+    private static final int MAX_CSV_ROWS = 100;
 
     public SmartCsvParseResponse parse(MultipartFile file) {
         List<ParsedInvestmentRow> rows = new ArrayList<>();

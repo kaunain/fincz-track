@@ -136,7 +136,7 @@ class ApiIntegrationTest {
                         .header("Authorization", "Bearer " + demoToken)
                         .with(clientIp("198.51.100.22"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"question\":\"Summarize my holdings\"}"))
+                        .content("{\"question\":\"Summary?\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.summary").isNotEmpty());
 

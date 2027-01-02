@@ -11,7 +11,7 @@ public final class AiDtos {
 
     public record AiCopilotRequest(
             @NotBlank(message = "Question is required")
-            @Size(max = 1000, message = "Question must not exceed 1000 characters")
+            @Size(max = 10, message = "Question must not exceed 10 characters")
             String question
     ) {}
 

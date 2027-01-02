@@ -27,3 +27,5 @@ services:
         value: false
       - key: FINCZ_CORS_ORIGINS
         value: https://track.fincz.com,https://*.fincz.com
+      - key: SWAGGER_ENABLED
+        value: true

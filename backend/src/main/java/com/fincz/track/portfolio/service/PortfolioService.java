@@ -137,7 +137,7 @@ public class PortfolioService {
     }
 
     private static final long MAX_CSV_BYTES = 1024 * 1024;
-    private static final int MAX_CSV_ROWS = 1_000;
+    private static final int MAX_CSV_ROWS = 100;
 
     @Transactional
     @Caching(evict = {
@@ -155,7 +155,7 @@ public class PortfolioService {
              CSVParser parser = CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).setTrim(true).build().parse(reader)) {
             for (CSVRecord rec : parser) {
                 if (count >= MAX_CSV_ROWS) {
-                    throw new ApiException(HttpStatus.BAD_REQUEST, "CSV exceeds maximum of 1000 rows");
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "CSV exceeds maximum of 100 rows");
                 }
                 String symbol = getCol(rec, "symbol", "ticker", "instrument");
                 if (symbol == null || symbol.isBlank()) continue;

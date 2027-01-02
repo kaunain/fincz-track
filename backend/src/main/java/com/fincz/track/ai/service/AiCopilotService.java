@@ -32,7 +32,7 @@ public class AiCopilotService {
     private final RestClient restClient = RestClient.create();
     private final Cache<String, AiCopilotResponse> cache = Caffeine.newBuilder()
             .expireAfterWrite(Duration.ofMinutes(30))
-            .maximumSize(1_000)
+            .maximumSize(100)
             .build();
 
     @Value("${fincz.ai.api-key:}")
